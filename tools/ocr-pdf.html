@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>OCR PDF — Kilo</title>
+<meta name="description" content="Make a scanned PDF or image searchable and copyable with in-browser OCR. Get a searchable PDF or plain text — free and 100% private.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Ctext y='20' font-size='20'%3E%F0%9F%AA%B6%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700;12..96,800&family=Manrope:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/styles.css">
+<style>.prevbox{white-space:pre-wrap;font-family:"JetBrains Mono",monospace;font-size:12.5px;background:var(--surface-2);border:1px solid var(--border);border-radius:var(--radius-sm);padding:16px;max-height:400px;overflow:auto;line-height:1.5}</style>
+</head>
+<body>
+<main class="wrap">
+  <div class="tool-hero">
+    <div class="crumb"><a href="../index.html">Kilo</a><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg><a href="../index.html#pdf">PDF</a><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg><span>OCR</span></div>
+    <div class="ico" style="background:var(--danger-soft);color:var(--danger)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2"/><path d="M7 12h10"/></svg></div>
+    <h1>OCR <span class="grad">PDF</span> <span class="tag beta" style="position:static;border-radius:8px;font-size:12px;vertical-align:middle">beta</span></h1>
+    <p>Turn a scanned PDF or photo into searchable, copyable text. The recognition runs entirely on your device.</p>
+  </div>
+
+  <div class="tool-body">
+    <div class="drop" id="drop" role="button" tabindex="0" aria-label="Add a scan">
+      <span class="scanline"></span>
+      <div class="drop-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="m8 7 4-4 4 4"/><path d="M20 15v4a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-4"/></svg></div>
+      <h3>Drop a scanned PDF or image</h3><p>or click to browse</p>
+      <span class="pill"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M12 5v14"/></svg>Choose file</span>
+      <div class="fmts">PDF · JPG · PNG</div>
+    </div>
+
+    <div id="ws" class="hidden" style="margin-top:22px">
+      <div class="panel" style="margin-bottom:14px"><div class="toolbar" style="align-items:flex-end">
+        <div class="field" style="min-width:170px"><label>Language</label><select class="input" id="lang"><option value="eng">English</option><option value="spa">Spanish</option><option value="fra">French</option><option value="deu">German</option><option value="por">Portuguese</option><option value="ita">Italian</option><option value="hin">Hindi</option><option value="chi_sim">Chinese (Simpl.)</option><option value="ara">Arabic</option></select></div>
+        <div class="spacer"></div>
+        <button class="btn primary" id="run"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2M7 12h10"/></svg>Run OCR</button>
+      </div>
+      <div class="bar hidden" id="bar" style="margin-top:14px"><i></i></div>
+      <div class="loading hidden" id="load" style="margin-top:8px"><span class="spin"></span><span id="ltxt">Preparing…</span></div>
+      <div class="toolbar hidden" id="outbar" style="margin-top:14px"><span class="mono" id="meta" style="font-size:13px;color:var(--text-dim)"></span><div class="spacer"></div>
+        <button class="btn" id="txt">Download text</button>
+        <button class="btn primary" id="pdf">Download searchable PDF</button></div>
+      </div>
+      <div class="prevbox hidden" id="prev"></div>
+      <div class="note"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="10" width="16" height="10" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg><span>The OCR engine and language data download once from a public CDN, then everything runs locally — your file is never uploaded.</span></div>
+    </div>
+  </div>
+</main>
+
+<script src="../assets/shell.js"></script>
+<script>
+(function(){
+  var $=Kilo.$;
+  Kilo.mountShell({active:"pdf",base:"../"});
+  var PDFJS="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js",PDFJSW="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
+  var PDFLIB="https://unpkg.com/pdf-lib@1.17.1/dist/pdf-lib.min.js";
+  var TESS="https://cdn.jsdelivr.net/npm/tesseract.js@5.0.4/dist/tesseract.min.js";
+  var drop=$("#drop"),ws=$("#ws"),load=$("#load"),ltxt=$("#ltxt"),bar=$("#bar"),prev=$("#prev"),outbar=$("#outbar");
+  var file=null,name="document",fullText="",outPdf=null;
+  var dz=Kilo.dropzone(drop,handle,{accept:"application/pdf,image/png,image/jpeg",multiple:false});
+  $("#run").addEventListener("click",run);
+  $("#txt").addEventListener("click",function(){Kilo.download(name+".txt",new Blob([fullText],{type:"text/plain"}));});
+  $("#pdf").addEventListener("click",function(){if(outPdf)Kilo.download(name+"-searchable.pdf",outPdf);});
+
+  function handle(fl){var f=fl[0];if(!f){return;}file=f;name=f.name.replace(/\.[^.]+$/,"");ws.classList.remove("hidden");
+    outbar.classList.add("hidden");prev.classList.add("hidden");$("#meta").textContent="Ready: "+f.name;}
+
+  async function pageCanvases(){
+    var canvases=[];
+    if(file.type==="application/pdf"||/\.pdf$/i.test(file.name)){
+      await Kilo.lib(PDFJS);pdfjsLib.GlobalWorkerOptions.workerSrc=PDFJSW;
+      var buf=await file.arrayBuffer();var pdf=await pdfjsLib.getDocument({data:buf}).promise;
+      for(var p=1;p<=pdf.numPages;p++){var pg=await pdf.getPage(p);var vp=pg.getViewport({scale:2});
+        var cv=document.createElement("canvas");cv.width=vp.width;cv.height=vp.height;var ctx=cv.getContext("2d");ctx.fillStyle="#fff";ctx.fillRect(0,0,cv.width,cv.height);
+        await pg.render({canvasContext:ctx,viewport:vp}).promise;canvases.push(cv);}
+    }else{var url=URL.createObjectURL(file);var img=await new Promise(function(r){var i=new Image();i.onload=function(){r(i);};i.src=url;});
+      var cv=document.createElement("canvas");cv.width=img.naturalWidth;cv.height=img.naturalHeight;cv.getContext("2d").drawImage(img,0,0);canvases.push(cv);}
+    return canvases;}
+
+  async function run(){if(!file)return;load.classList.remove("hidden");bar.classList.remove("hidden");outbar.classList.add("hidden");
+    ltxt.textContent="Rendering…";fullText="";outPdf=null;
+    try{
+      await Kilo.lib(TESS);var lang=$("#lang").value;
+      var canvases=await pageCanvases();
+      ltxt.textContent="Loading OCR engine ("+lang+")…";
+      var worker=await Tesseract.createWorker(lang,1,{logger:function(m){if(m.status==="recognizing text")bar.querySelector("i").style.width=Math.round(m.progress*100)+"%";}});
+      await Kilo.lib(PDFLIB);var out=await PDFLib.PDFDocument.create();var font=await out.embedFont(PDFLib.StandardFonts.Helvetica);
+      var texts=[];
+      for(var i=0;i<canvases.length;i++){ltxt.textContent="Recognizing page "+(i+1)+" of "+canvases.length+"…";bar.querySelector("i").style.width="0%";
+        var cv=canvases[i];var res=await worker.recognize(cv);var d=res.data;texts.push(d.text);
+        // build searchable page: image + invisible text
+        var jpg=await new Promise(function(r){cv.toBlob(r,"image/jpeg",.8);});var jb=await jpg.arrayBuffer();
+        var emb=await out.embedJpg(jb);var page=out.addPage([cv.width,cv.height]);page.drawImage(emb,{x:0,y:0,width:cv.width,height:cv.height});
+        var words=(d.words||[]);words.forEach(function(w){if(!w.text||!w.text.trim())return;var bb=w.bbox;var h=bb.y1-bb.y0;if(h<=0)return;
+          try{page.drawText(w.text,{x:bb.x0,y:cv.height-bb.y1,size:Math.max(4,h*0.9),font:font,color:PDFLib.rgb(0,0,0),opacity:0});}catch(e){}});}
+      await worker.terminate();
+      fullText=texts.join("\n\n");var bytes=await out.save();outPdf=new Blob([bytes],{type:"application/pdf"});
+      prev.textContent=fullText.slice(0,6000)+(fullText.length>6000?"\n\n… (truncated preview)":"");prev.classList.remove("hidden");
+      $("#meta").textContent=canvases.length+" page"+(canvases.length>1?"s":"")+" · "+fullText.replace(/\s/g,"").length+" characters recognized";
+      outbar.classList.remove("hidden");Kilo.toast("OCR complete");
+    }catch(e){Kilo.toast("OCR failed — "+(e.message||e),true);}
+    load.classList.add("hidden");bar.classList.add("hidden");}
+})();
+</script>
+</body>
+</html>

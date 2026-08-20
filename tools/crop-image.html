@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Crop Image — Kilo</title>
+<meta name="description" content="Crop an image to any region or a fixed aspect ratio, right in your browser. Drag the handles, preview live, and download — free and 100% private.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Ctext y='20' font-size='20'%3E%F0%9F%AA%B6%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700;12..96,800&family=Manrope:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/styles.css">
+<style>
+.cropstage{position:relative;max-width:100%;margin:0 auto;user-select:none;touch-action:none;line-height:0;width:max-content;max-width:100%}
+.cropstage img{display:block;max-width:100%;max-height:70vh}
+.shade{position:absolute;inset:0;box-shadow:0 0 0 9999px rgba(0,0,0,.5);pointer-events:none}
+.cropbox{position:absolute;border:1.5px solid #fff;box-shadow:0 0 0 1px rgba(0,0,0,.4);cursor:move;
+  background-image:linear-gradient(rgba(255,255,255,.4) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.4) 1px,transparent 1px);
+  background-size:33.33% 33.33%,33.33% 33.33%}
+.hnd{position:absolute;width:14px;height:14px;background:#fff;border:1px solid rgba(0,0,0,.4);border-radius:50%}
+.hnd.tl{left:-7px;top:-7px;cursor:nwse-resize}.hnd.tr{right:-7px;top:-7px;cursor:nesw-resize}
+.hnd.bl{left:-7px;bottom:-7px;cursor:nesw-resize}.hnd.br{right:-7px;bottom:-7px;cursor:nwse-resize}
+</style>
+</head>
+<body>
+<main class="wrap">
+  <div class="tool-hero">
+    <div class="crumb"><a href="../index.html">Kilo</a><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg><a href="../index.html#image">Image</a><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg><span>Crop</span></div>
+    <div class="ico" style="background:var(--accent-soft);color:var(--accent)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2v14a2 2 0 0 0 2 2h14"/><path d="M18 22V8a2 2 0 0 0-2-2H2"/></svg></div>
+    <h1>Crop <span class="grad">Image</span></h1>
+    <p>Drag the handles to trim your image, or lock to a fixed aspect ratio. Everything stays on your device.</p>
+  </div>
+
+  <div class="tool-body">
+    <div class="drop" id="drop" role="button" tabindex="0" aria-label="Add image">
+      <span class="scanline"></span>
+      <div class="drop-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="m8 7 4-4 4 4"/><path d="M20 15v4a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-4"/></svg></div>
+      <h3>Drop an image here</h3><p>or click to browse</p>
+      <span class="pill"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M12 5v14"/></svg>Choose image</span>
+    </div>
+
+    <div id="ws" class="hidden">
+      <div class="panel" style="margin-bottom:16px">
+        <div class="toolbar" style="align-items:flex-end">
+          <div class="field"><label>Aspect ratio</label><div class="seg ar">
+            <button data-r="0" class="on">Free</button><button data-r="1">1:1</button><button data-r="1.3333">4:3</button><button data-r="1.7778">16:9</button><button data-r="0.75">3:4</button></div></div>
+          <div class="spacer"></div>
+          <div class="mono" id="dims" style="font-size:13px;color:var(--text-dim)"></div>
+          <button class="btn" id="reset">Reset</button>
+          <button class="btn" id="change">New image</button>
+          <button class="btn primary" id="dl"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/></svg>Crop &amp; download</button>
+        </div>
+      </div>
+      <div class="panel" style="display:grid;place-items:center;background:var(--surface-2)">
+        <div class="cropstage" id="stage">
+          <img id="img" alt="">
+          <div class="shade" id="shade"></div>
+          <div class="cropbox" id="box"><div class="hnd tl" data-h="tl"></div><div class="hnd tr" data-h="tr"></div><div class="hnd bl" data-h="bl"></div><div class="hnd br" data-h="br"></div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</main>
+
+<script src="../assets/shell.js"></script>
+<script>
+(function(){
+  var $=Kilo.$,$$=Kilo.$$;
+  Kilo.mountShell({active:"image",base:"../"});
+  var drop=$("#drop"),ws=$("#ws"),img=$("#img"),stage=$("#stage"),box=$("#box"),shade=$("#shade"),dims=$("#dims");
+  var cur=null,ratio=0,dispW=0,dispH=0,B={x:0,y:0,w:0,h:0};
+
+  var dz=Kilo.dropzone(drop,handle,{accept:"image/*",multiple:false});
+  $("#change").addEventListener("click",function(){dz.open();});
+  $("#reset").addEventListener("click",function(){initBox();});
+  $$(".ar button").forEach(function(b){b.addEventListener("click",function(){
+    $$(".ar button").forEach(function(x){x.classList.remove("on");});b.classList.add("on");ratio=parseFloat(b.getAttribute("data-r"));initBox();});});
+  $("#dl").addEventListener("click",doCrop);
+
+  function handle(files){var f=files[0];if(!f||f.type.indexOf("image/")!==0){Kilo.toast("Please choose an image",true);return;}
+    cur=f;var url=URL.createObjectURL(f);img.onload=function(){ws.classList.remove("hidden");layout();};img.src=url;}
+  function layout(){dispW=img.clientWidth;dispH=img.clientHeight;initBox();}
+  window.addEventListener("resize",function(){if(cur){dispW=img.clientWidth;dispH=img.clientHeight;clampBox();draw();}});
+  function initBox(){dispW=img.clientWidth;dispH=img.clientHeight;var w=dispW*0.8,h=dispH*0.8;
+    if(ratio){if(w/h>ratio)w=h*ratio;else h=w/ratio;}
+    B={x:(dispW-w)/2,y:(dispH-h)/2,w:w,h:h};draw();}
+  function clampBox(){B.w=Math.min(B.w,dispW);B.h=Math.min(B.h,dispH);B.x=Math.max(0,Math.min(B.x,dispW-B.w));B.y=Math.max(0,Math.min(B.y,dispH-B.h));}
+  function draw(){box.style.left=B.x+"px";box.style.top=B.y+"px";box.style.width=B.w+"px";box.style.height=B.h+"px";
+    shade.style.clipPath="polygon(0 0,100% 0,100% 100%,0 100%,0 "+(B.y)+"px,"+(B.x)+"px "+(B.y)+"px,"+(B.x)+"px "+(B.y+B.h)+"px,"+(B.x+B.w)+"px "+(B.y+B.h)+"px,"+(B.x+B.w)+"px "+(B.y)+"px,0 "+(B.y)+"px)";
+    var sc=img.naturalWidth/dispW;dims.textContent=Math.round(B.w*sc)+" × "+Math.round(B.h*sc)+" px";}
+
+  var drag=null;
+  function down(e,mode){e.preventDefault();var p=pt(e);drag={mode:mode,px:p.x,py:p.y,B:{x:B.x,y:B.y,w:B.w,h:B.h}};
+    window.addEventListener("pointermove",move);window.addEventListener("pointerup",up);}
+  function pt(e){var r=stage.getBoundingClientRect();return{x:e.clientX-r.left,y:e.clientY-r.top};}
+  function move(e){if(!drag)return;var p=pt(e),dx=p.x-drag.px,dy=p.y-drag.py,o=drag.B;
+    if(drag.mode==="move"){B.x=o.x+dx;B.y=o.y+dy;clampBox();}
+    else{var nx=o.x,ny=o.y,nw=o.w,nh=o.h;
+      if(drag.mode.indexOf("l")>-1){nx=o.x+dx;nw=o.w-dx;}if(drag.mode.indexOf("r")>-1){nw=o.w+dx;}
+      if(drag.mode.indexOf("t")>-1){ny=o.y+dy;nh=o.h-dy;}if(drag.mode.indexOf("b")>-1){nh=o.h+dy;}
+      if(ratio){ if(drag.mode==="tl"||drag.mode==="bl"||drag.mode==="tr"||drag.mode==="br"){nh=nw/ratio; if(drag.mode.indexOf("t")>-1)ny=o.y+(o.h-nh);}}
+      if(nw>24&&nx>=0&&nx+nw<=dispW){B.x=nx;B.w=nw;}if(nh>24&&ny>=0&&ny+nh<=dispH){B.y=ny;B.h=nh;}}
+    draw();}
+  function up(){drag=null;window.removeEventListener("pointermove",move);window.removeEventListener("pointerup",up);}
+  box.addEventListener("pointerdown",function(e){if(e.target.classList.contains("hnd"))return;down(e,"move");});
+  $$(".hnd",box).forEach(function(h){h.addEventListener("pointerdown",function(e){e.stopPropagation();down(e,h.getAttribute("data-h"));});});
+
+  async function doCrop(){if(!cur)return;var sc=img.naturalWidth/dispW;
+    var sx=Math.round(B.x*sc),sy=Math.round(B.y*sc),sw=Math.round(B.w*sc),sh=Math.round(B.h*sc);
+    var cv=document.createElement("canvas");cv.width=sw;cv.height=sh;var ctx=cv.getContext("2d");
+    var out=cur.type==="image/png"?"image/png":cur.type==="image/webp"?"image/webp":"image/jpeg";
+    if(out==="image/jpeg"){ctx.fillStyle="#fff";ctx.fillRect(0,0,sw,sh);}
+    ctx.drawImage(img,sx,sy,sw,sh,0,0,sw,sh);
+    var ext=out==="image/png"?"png":out==="image/webp"?"webp":"jpg";
+    var blob=await new Promise(function(r){cv.toBlob(r,out,.92);});
+    await Kilo.download(cur.name.replace(/\.[^.]+$/,"")+"-cropped."+ext,blob);}
+})();
+</script>
+</body>
+</html>

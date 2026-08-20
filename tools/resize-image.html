@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Resize Image — Kilo</title>
+<meta name="description" content="Resize images to exact pixel dimensions or by percentage, with aspect ratio locked. Batch resize in your browser — free and 100% private.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Ctext y='20' font-size='20'%3E%F0%9F%AA%B6%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700;12..96,800&family=Manrope:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/styles.css">
+</head>
+<body>
+<main class="wrap">
+  <div class="tool-hero">
+    <div class="crumb"><a href="../index.html">Kilo</a><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg><a href="../index.html#image">Image</a><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg><span>Resize</span></div>
+    <div class="ico" style="background:var(--accent-soft);color:var(--accent)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h6v6"/><path d="M9 21H3v-6"/><path d="M21 3l-7 7"/><path d="M3 21l7-7"/></svg></div>
+    <h1>Resize <span class="grad">Image</span></h1>
+    <p>Set exact dimensions or scale by percent — aspect ratio stays locked so nothing gets stretched.</p>
+  </div>
+
+  <div class="tool-body">
+    <div class="drop" id="drop" role="button" tabindex="0" aria-label="Add images">
+      <span class="scanline"></span>
+      <div class="drop-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="m8 7 4-4 4 4"/><path d="M20 15v4a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-4"/></svg></div>
+      <h3>Drop your images here</h3><p>or click to browse</p>
+      <span class="pill"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M12 5v14"/></svg>Choose images</span>
+    </div>
+
+    <div id="ws" class="hidden" style="margin-top:22px">
+      <div class="panel" style="margin-bottom:16px">
+        <div class="toolbar" style="align-items:flex-end">
+          <div class="field"><label>Mode</label><div class="seg mode"><button data-m="px" class="on">Pixels</button><button data-m="pct">Percent</button></div></div>
+          <div class="field" id="pxFields" style="min-width:120px"><label>Width</label><input class="input" id="w" type="number" min="1" placeholder="auto"></div>
+          <div class="field" id="pxFieldsH" style="min-width:120px"><label>Height</label><input class="input" id="h" type="number" min="1" placeholder="auto"></div>
+          <div class="field hidden" id="pctField" style="min-width:160px"><label>Scale <span class="mono pv" style="color:var(--text)">50%</span></label><input class="input" id="pct" type="range" min="5" max="200" value="50" style="padding:0;background:var(--surface-2)"></div>
+          <button class="btn" id="lock" title="Lock aspect ratio" aria-pressed="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="10" width="16" height="10" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>Aspect locked</button>
+          <div class="spacer"></div>
+          <button class="btn" id="clear">Clear</button>
+          <button class="btn primary" id="apply"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/></svg>Resize &amp; download all</button>
+        </div>
+      </div>
+      <div class="thumbs" id="list"></div>
+    </div>
+  </div>
+</main>
+
+<script src="../assets/shell.js"></script>
+<script>
+(function(){
+  var $=Kilo.$,$$=Kilo.$$;
+  Kilo.mountShell({active:"image",base:"../"});
+  var drop=$("#drop"),ws=$("#ws"),list=$("#list");
+  var items=[],uid=0,mode="px",locked=true;
+
+  Kilo.dropzone(drop,handle,{accept:"image/*"});
+  $$(".mode button").forEach(function(b){b.addEventListener("click",function(){
+    $$(".mode button").forEach(function(x){x.classList.remove("on");});b.classList.add("on");mode=b.getAttribute("data-m");
+    var px=mode==="px";$("#pxFields").classList.toggle("hidden",!px);$("#pxFieldsH").classList.toggle("hidden",!px);$("#pctField").classList.toggle("hidden",px);});});
+  $("#lock").addEventListener("click",function(){locked=!locked;this.setAttribute("aria-pressed",locked);
+    this.innerHTML=(locked?'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="10" width="16" height="10" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>Aspect locked':'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="10" width="16" height="10" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0"/></svg>Aspect free');});
+  $("#w").addEventListener("input",function(){if(locked&&items[0]&&this.value){$("#h").value=Math.round(this.value*items[0].img.naturalHeight/items[0].img.naturalWidth);}});
+  $("#h").addEventListener("input",function(){if(locked&&items[0]&&this.value){$("#w").value=Math.round(this.value*items[0].img.naturalWidth/items[0].img.naturalHeight);}});
+  $("#pct").addEventListener("input",function(){$(".pv").textContent=this.value+"%";});
+  $("#clear").addEventListener("click",function(){items.slice().forEach(remove);});
+  $("#apply").addEventListener("click",applyAll);
+
+  function handle(files){var arr=[].slice.call(files).filter(function(f){return f.type.indexOf("image/")===0;});
+    if(!arr.length){Kilo.toast("Please choose images",true);return;}arr.forEach(add);ws.classList.remove("hidden");}
+  function add(file){var id=++uid,url=URL.createObjectURL(file);var it={id:id,name:file.name,url:url,img:null,type:file.type};
+    items.push(it);var t=document.createElement("div");t.className="thumb";t.id="t-"+id;t.style.aspectRatio="1/1";
+    t.innerHTML='<img><button class="x" aria-label="Remove">'+Kilo.icons.x+'</button><div class="pn"></div>';
+    list.appendChild(t);$("img",t).src=url;$(".x",t).addEventListener("click",function(){remove(it);});
+    var img=new Image();img.onload=function(){it.img=img;var t=$("#t-"+id);if(t)$(".pn",t).textContent=img.naturalWidth+"×"+img.naturalHeight;
+      if(items.length===1&&!$("#w").value){$("#w").value=Math.round(img.naturalWidth/2);$("#h").value=Math.round(img.naturalHeight/2);}};img.src=url;}
+  function targetSize(img){if(mode==="pct"){var s=$("#pct").value/100;return[Math.max(1,Math.round(img.naturalWidth*s)),Math.max(1,Math.round(img.naturalHeight*s))];}
+    var w=parseInt($("#w").value)||0,h=parseInt($("#h").value)||0;
+    if(w&&!h)h=Math.round(w*img.naturalHeight/img.naturalWidth);if(h&&!w)w=Math.round(h*img.naturalWidth/img.naturalHeight);
+    if(!w&&!h){w=img.naturalWidth;h=img.naturalHeight;}return[w,h];}
+  async function applyAll(){if(!items.length)return;
+    for(var i=0;i<items.length;i++){var it=items[i];if(!it.img)continue;var d=targetSize(it.img);
+      var cv=document.createElement("canvas");cv.width=d[0];cv.height=d[1];var ctx=cv.getContext("2d");ctx.imageSmoothingQuality="high";
+      if(it.type==="image/jpeg"){ctx.fillStyle="#fff";ctx.fillRect(0,0,d[0],d[1]);}
+      ctx.drawImage(it.img,0,0,d[0],d[1]);
+      var out=it.type==="image/png"?"image/png":it.type==="image/webp"?"image/webp":"image/jpeg";
+      var blob=await new Promise(function(r){cv.toBlob(r,out,.92);});
+      var ext=out==="image/png"?"png":out==="image/webp"?"webp":"jpg";
+      await Kilo.download(it.name.replace(/\.[^.]+$/,"")+"-"+d[0]+"x"+d[1]+"."+ext,blob);}
+    Kilo.toast("Resized "+items.length+" image"+(items.length>1?"s":""));}
+  function remove(it){items=items.filter(function(x){return x!==it;});var t=$("#t-"+it.id);if(t)t.remove();URL.revokeObjectURL(it.url);if(!items.length)ws.classList.add("hidden");}
+})();
+</script>
+</body>
+</html>

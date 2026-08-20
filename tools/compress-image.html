@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Compress Image — Kilo</title>
+<meta name="description" content="Compress JPG, PNG and WebP images by up to 80% with a live quality dial and before/after preview. Free, unlimited, and 100% private — nothing is uploaded.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Ctext y='20' font-size='20'%3E%F0%9F%AA%B6%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700;12..96,800&family=Manrope:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/styles.css">
+</head>
+<body>
+<main class="wrap">
+  <div class="tool-hero">
+    <div class="crumb"><a href="../index.html">Kilo</a><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg><a href="../index.html#image">Image</a><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg><span>Compress</span></div>
+    <div class="ico c-img" style="background:var(--accent-soft);color:var(--accent)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-5-5L5 21"/></svg></div>
+    <h1>Compress <span class="grad">Image</span></h1>
+    <p>Drop an image and watch it shrink — often by 70% or more — with the quality you choose. Nothing is uploaded.</p>
+  </div>
+
+  <div class="tool-body">
+    <div class="drop" id="drop" role="button" tabindex="0" aria-label="Add images">
+      <span class="scanline"></span>
+      <div class="drop-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="m8 7 4-4 4 4"/><path d="M20 15v4a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-4"/></svg></div>
+      <h3>Drop your images here</h3><p>or click to browse — add as many as you like</p>
+      <span class="pill"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M12 5v14"/></svg>Choose images</span>
+      <div class="fmts">JPG · PNG · WEBP · GIF · BMP  →  WEBP · JPG · PNG</div>
+    </div>
+
+    <div id="ws" class="hidden" style="margin-top:22px">
+      <div class="toolbar" style="margin-bottom:4px">
+        <div class="mono" id="sum" style="font-size:13px;color:var(--text-dim)"></div>
+        <div class="spacer"></div>
+        <button class="btn" id="clear">Clear all</button>
+        <button class="btn primary" id="dlall"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/></svg>Download all</button>
+      </div>
+      <div id="list"></div>
+    </div>
+
+    <div class="note reveal"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 16v-4M12 8h.01"/></svg><span><b>Private by design.</b> Compression runs entirely in your browser using the Canvas engine — your images never touch a server.</span></div>
+  </div>
+</main>
+
+<script src="../assets/shell.js"></script>
+<script>
+(function(){
+  var $=Kilo.$,$$=Kilo.$$;
+  Kilo.mountShell({active:"image",base:"../"});
+  var drop=$("#drop"),ws=$("#ws"),list=$("#list"),sum=$("#sum");
+  var items=[],uid=0,timers={};
+
+  Kilo.dropzone(drop,handle,{accept:"image/*"});
+  $("#clear").addEventListener("click",function(){items.slice().forEach(removeItem);});
+  $("#dlall").addEventListener("click",async function(){
+    var ready=items.filter(function(i){return i.blob;});
+    if(!ready.length){Kilo.toast("Nothing ready yet",true);return;}
+    for(var i=0;i<ready.length;i++)await download(ready[i]);
+  });
+
+  function handle(files){
+    var arr=[].slice.call(files).filter(function(f){return f.type.indexOf("image/")===0;});
+    if(!arr.length){Kilo.toast("Please choose image files",true);return;}
+    arr.forEach(addItem);ws.classList.remove("hidden");
+  }
+  function addItem(file){
+    var id=++uid,origURL=URL.createObjectURL(file);
+    var it={id:id,file:file,name:file.name,orig:file.size,origURL:origURL,quality:0.72,format:"image/webp",maxW:0,out:0,outURL:null,img:null,busy:false};
+    items.push(it);renderCard(it);
+    var img=new Image();
+    img.onload=function(){it.img=img;it.w=img.naturalWidth;it.h=img.naturalHeight;compress(it);};
+    img.onerror=function(){Kilo.toast("Couldn't read "+file.name,true);};
+    img.src=origURL;updateSummary();
+  }
+  function renderCard(it){
+    var el=document.createElement("div");el.className="card";el.id="card-"+it.id;
+    el.innerHTML=
+      '<div class="compare"><img class="base" alt="compressed"><img class="top" alt="original">'+
+        '<span class="cmp-tag l">Original</span><span class="cmp-tag r">Kilo</span><div class="cmp-div"></div>'+
+        '<input class="cmp-range" type="range" min="0" max="100" value="50" aria-label="Compare"></div>'+
+      '<div class="card-body">'+
+        '<div class="card-name"><span class="nm">'+Kilo.esc(it.name)+'</span><button class="rm" aria-label="Remove">'+Kilo.icons.x+'</button></div>'+
+        '<div class="stat"><div class="sizes"><span class="old">—</span><span class="arw">→</span><span class="new">…</span></div>'+
+          '<div class="saved"><span class="pct">…</span><small>smaller</small></div></div>'+
+        '<div class="controls">'+
+          '<div class="ctl"><label>Quality</label><input class="q" type="range" min="10" max="100" value="72"><span class="val qv">72%</span></div>'+
+          '<div class="ctl"><label>Max width</label><input class="w" type="range" min="0" max="4000" step="100" value="0"><span class="val wv">Original</span></div>'+
+          '<div class="ctl"><label>Format</label><div class="seg fmt"><button data-f="image/webp" class="on">WebP</button><button data-f="image/jpeg">JPG</button><button data-f="image/png">PNG</button></div></div>'+
+          '<button class="btn primary block dl">'+Kilo.icons.download+'Download</button>'+
+        '</div></div>';
+    list.appendChild(el);
+    var base=$(".base",el),top=$(".top",el),range=$(".cmp-range",el),div=$(".cmp-div",el);
+    base.src=it.origURL;top.src=it.origURL;
+    range.addEventListener("input",function(){var p=range.value;top.style.clipPath="inset(0 "+(100-p)+"% 0 0)";div.style.left=p+"%";});
+    var q=$(".q",el),qv=$(".qv",el);q.addEventListener("input",function(){it.quality=q.value/100;qv.textContent=q.value+"%";debounce(it);});
+    var w=$(".w",el),wv=$(".wv",el);w.addEventListener("input",function(){it.maxW=+w.value;wv.textContent=it.maxW?it.maxW+"px":"Original";debounce(it);});
+    $$(".fmt button",el).forEach(function(b){b.addEventListener("click",function(){
+      $$(".fmt button",el).forEach(function(x){x.classList.remove("on");});b.classList.add("on");
+      it.format=b.getAttribute("data-f");var isPng=it.format==="image/png";q.disabled=isPng;compress(it);});});
+    $(".rm",el).addEventListener("click",function(){removeItem(it);});
+    $(".dl",el).addEventListener("click",function(){download(it);});
+  }
+  function debounce(it){clearTimeout(timers[it.id]);timers[it.id]=setTimeout(function(){compress(it);},140);}
+  function compress(it){
+    if(!it.img||it.busy)return;it.busy=true;
+    var w=it.w,h=it.h;if(it.maxW&&w>it.maxW){h=Math.round(h*it.maxW/w);w=it.maxW;}
+    var cv=document.createElement("canvas");cv.width=w;cv.height=h;var ctx=cv.getContext("2d");
+    if(it.format==="image/jpeg"){ctx.fillStyle="#fff";ctx.fillRect(0,0,w,h);}
+    ctx.imageSmoothingQuality="high";ctx.drawImage(it.img,0,0,w,h);
+    var q=it.format==="image/png"?undefined:it.quality;
+    cv.toBlob(function(blob){it.busy=false;if(!blob){Kilo.toast("Format not supported here",true);return;}
+      if(it.outURL)URL.revokeObjectURL(it.outURL);it.out=blob.size;it.blob=blob;it.outURL=URL.createObjectURL(blob);
+      paint(it);updateSummary();},it.format,q);
+  }
+  function paint(it){
+    var el=$("#card-"+it.id);if(!el)return;$(".base",el).src=it.outURL;
+    $(".old",el).textContent=Kilo.bytes(it.orig);$(".new",el).textContent=Kilo.bytes(it.out);
+    var larger=it.out>it.orig,pct=larger?Math.round((it.out/it.orig-1)*100):Math.max(0,Math.round((1-it.out/it.orig)*100));
+    var pctEl=$(".pct",el);countTo(pctEl,pct,"%");
+    $(".saved small",el).textContent=larger?"larger":"smaller";$(".saved",el).style.color=larger?"var(--text-faint)":"var(--success)";
+  }
+  function countTo(node,val,suf){var start=parseInt(node.textContent)||0,t0=null,dur=460;
+    if(matchMedia("(prefers-reduced-motion:reduce)").matches){node.textContent=val+suf;return;}
+    (function step(ts){if(!t0)t0=ts;var p=Math.min(1,(ts-t0)/dur),e=1-Math.pow(1-p,3);node.textContent=Math.round(start+(val-start)*e)+suf;if(p<1)requestAnimationFrame(step);})(performance.now());}
+  function removeItem(it){items=items.filter(function(x){return x!==it;});var el=$("#card-"+it.id);if(el)el.remove();
+    if(it.origURL)URL.revokeObjectURL(it.origURL);if(it.outURL)URL.revokeObjectURL(it.outURL);
+    if(!items.length)ws.classList.add("hidden");updateSummary();}
+  function ext(f){return f==="image/webp"?"webp":f==="image/png"?"png":"jpg";}
+  function outName(it){return it.name.replace(/\.[^.]+$/,"")+"-kilo."+ext(it.format);}
+  async function download(it){if(!it.blob){Kilo.toast("Still processing…");return;}await Kilo.download(outName(it),it.blob);}
+  function updateSummary(){var done=items.filter(function(i){return i.blob;});if(!items.length){sum.textContent="";return;}
+    var tO=0,tN=0;done.forEach(function(i){tO+=i.orig;tN+=i.out;});var pct=tO?Math.max(0,Math.round((1-tN/tO)*100)):0;
+    sum.innerHTML=items.length+" image"+(items.length>1?"s":"")+" · saved "+pct+"% · "+Kilo.bytes(tO)+" → "+Kilo.bytes(tN);}
+})();
+</script>
+</body>
+</html>

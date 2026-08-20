@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Merge PDF — Kilo</title>
+<meta name="description" content="Combine multiple PDF files into one, in any order, right in your browser. Drag to reorder, then download — free, unlimited, and 100% private.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Ctext y='20' font-size='20'%3E%F0%9F%AA%B6%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700;12..96,800&family=Manrope:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/styles.css">
+<style>
+.frow{display:flex;align-items:center;gap:14px;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-sm);padding:12px 14px;cursor:grab}
+.frow.dragging{opacity:.4}.frow .grip{color:var(--text-faint);flex-shrink:0}.frow .grip svg{width:18px;height:18px;display:block}
+.frow canvas{width:44px;height:58px;object-fit:contain;background:var(--surface-2);border:1px solid var(--border);border-radius:5px;flex-shrink:0}
+.frow .meta{flex:1;min-width:0}.frow .meta .nm{font-weight:600;font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.frow .meta .sub{font-family:"JetBrains Mono",monospace;font-size:11.5px;color:var(--text-faint)}
+</style>
+</head>
+<body>
+<main class="wrap">
+  <div class="tool-hero">
+    <div class="crumb"><a href="../index.html">Kilo</a><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg><a href="../index.html#pdf">PDF</a><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg><span>Merge</span></div>
+    <div class="ico" style="background:var(--danger-soft);color:var(--danger)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2v-2"/><rect x="10" y="3" width="10" height="12" rx="2"/></svg></div>
+    <h1>Merge <span class="grad">PDF</span></h1>
+    <p>Drop your PDFs, drag them into the order you want, and combine them into a single file.</p>
+  </div>
+
+  <div class="tool-body">
+    <div class="drop" id="drop" role="button" tabindex="0" aria-label="Add PDFs">
+      <span class="scanline"></span>
+      <div class="drop-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="m8 7 4-4 4 4"/><path d="M20 15v4a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-4"/></svg></div>
+      <h3>Drop PDF files here</h3><p>or click to browse — add two or more</p>
+      <span class="pill"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M12 5v14"/></svg>Choose PDFs</span>
+    </div>
+
+    <div id="ws" class="hidden" style="margin-top:22px">
+      <div class="toolbar" style="margin-bottom:14px"><div class="mono" id="sum" style="font-size:13px;color:var(--text-dim)"></div><div class="spacer"></div>
+        <button class="btn" id="clear">Clear</button>
+        <button class="btn primary" id="merge"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/></svg>Merge &amp; download</button></div>
+      <div id="list" style="display:flex;flex-direction:column;gap:10px"></div>
+    </div>
+    <div class="note"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="10" width="16" height="10" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg><span>Your PDFs are merged locally in your browser and never uploaded.</span></div>
+  </div>
+</main>
+
+<script src="../assets/shell.js"></script>
+<script>
+(function(){
+  var $=Kilo.$,$$=Kilo.$$;
+  Kilo.mountShell({active:"pdf",base:"../"});
+  var PDFLIB="https://unpkg.com/pdf-lib@1.17.1/dist/pdf-lib.min.js";
+  var PDFJS="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js";
+  var PDFJSW="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
+  var drop=$("#drop"),ws=$("#ws"),list=$("#list"),sum=$("#sum");
+  var files=[],uid=0;
+
+  Kilo.dropzone(drop,handle,{accept:"application/pdf"});
+  $("#clear").addEventListener("click",function(){files=[];list.innerHTML="";ws.classList.add("hidden");});
+  $("#merge").addEventListener("click",merge);
+
+  async function ensure(){await Kilo.lib(PDFJS);pdfjsLib.GlobalWorkerOptions.workerSrc=PDFJSW;await Kilo.lib(PDFLIB);}
+  async function handle(fl){
+    var arr=[].slice.call(fl).filter(function(f){return f.type==="application/pdf"||/\.pdf$/i.test(f.name);});
+    if(!arr.length){Kilo.toast("Please choose PDF files",true);return;}
+    ws.classList.remove("hidden");await ensure();
+    for(var i=0;i<arr.length;i++)await add(arr[i]);updateSum();
+  }
+  async function add(file){
+    var id=++uid,buf=await file.arrayBuffer();
+    var row=document.createElement("div");row.className="frow";row.id="f-"+id;row.draggable=true;
+    row.innerHTML='<span class="grip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="6" r="1"/><circle cx="9" cy="12" r="1"/><circle cx="9" cy="18" r="1"/><circle cx="15" cy="6" r="1"/><circle cx="15" cy="12" r="1"/><circle cx="15" cy="18" r="1"/></svg></span>'+
+      '<canvas width="88" height="116"></canvas><div class="meta"><div class="nm">'+Kilo.esc(file.name)+'</div><div class="sub">…</div></div>'+
+      '<button class="rm" aria-label="Remove">'+Kilo.icons.x+'</button>';
+    list.appendChild(row);
+    var it={id:id,name:file.name,buf:buf,pages:0};files.push(it);
+    $(".rm",row).addEventListener("click",function(){files=files.filter(function(x){return x!==it;});row.remove();updateSum();if(!files.length)ws.classList.add("hidden");});
+    dragify(row,it);
+    try{var pdf=await pdfjsLib.getDocument({data:buf.slice(0)}).promise;it.pages=pdf.numPages;
+      $(".sub",row).textContent=pdf.numPages+" page"+(pdf.numPages>1?"s":"")+" · "+Kilo.bytes(file.size);
+      var pg=await pdf.getPage(1),vp=pg.getViewport({scale:1});var cv=$("canvas",row);
+      var sc=Math.min(88/vp.width,116/vp.height);var v2=pg.getViewport({scale:sc});cv.width=v2.width;cv.height=v2.height;
+      await pg.render({canvasContext:cv.getContext("2d"),viewport:v2}).promise;}catch(e){$(".sub",row).textContent=Kilo.bytes(file.size);}
+    updateSum();
+  }
+  function dragify(row,it){
+    row.addEventListener("dragstart",function(){row.classList.add("dragging");});
+    row.addEventListener("dragend",function(){row.classList.remove("dragging");syncOrder();});
+    row.addEventListener("dragover",function(e){e.preventDefault();var d=$(".dragging",list);if(!d||d===row)return;
+      var r=row.getBoundingClientRect();var after=e.clientY>r.top+r.height/2;list.insertBefore(d,after?row.nextSibling:row);});
+  }
+  function syncOrder(){var ids=$$(".frow",list).map(function(r){return +r.id.slice(2);});files.sort(function(a,b){return ids.indexOf(a.id)-ids.indexOf(b.id);});}
+  function updateSum(){var p=files.reduce(function(a,f){return a+f.pages;},0);sum.textContent=files.length+" file"+(files.length>1?"s":"")+" · "+p+" pages total";}
+
+  async function merge(){
+    if(files.length<1){Kilo.toast("Add at least one PDF",true);return;}
+    syncOrder();Kilo.toast("Merging…");
+    try{
+      var out=await PDFLib.PDFDocument.create();
+      for(var i=0;i<files.length;i++){var src=await PDFLib.PDFDocument.load(files[i].buf,{ignoreEncryption:true});
+        var pages=await out.copyPages(src,src.getPageIndices());pages.forEach(function(p){out.addPage(p);});}
+      var bytes=await out.save();
+      await Kilo.download("merged-kilo.pdf",new Blob([bytes],{type:"application/pdf"}));
+    }catch(e){Kilo.toast("Couldn't merge — a file may be password-protected",true);}
+  }
+})();
+</script>
+</body>
+</html>

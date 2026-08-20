@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Images to PDF — Kilo</title>
+<meta name="description" content="Convert JPG and PNG images into a single PDF, in the order you choose. Free, unlimited, and 100% private — nothing is uploaded.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Ctext y='20' font-size='20'%3E%F0%9F%AA%B6%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700;12..96,800&family=Manrope:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/styles.css">
+</head>
+<body>
+<main class="wrap">
+  <div class="tool-hero">
+    <div class="crumb"><a href="../index.html">Kilo</a><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg><a href="../index.html#pdf">PDF</a><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg><span>Images to PDF</span></div>
+    <div class="ico" style="background:var(--danger-soft);color:var(--danger)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-5-5L5 21"/></svg></div>
+    <h1>Images to <span class="grad">PDF</span></h1>
+    <p>Turn your JPGs and PNGs into one tidy PDF. Drag to reorder, pick a page size, and download.</p>
+  </div>
+
+  <div class="tool-body">
+    <div class="drop" id="drop" role="button" tabindex="0" aria-label="Add images">
+      <span class="scanline"></span>
+      <div class="drop-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="m8 7 4-4 4 4"/><path d="M20 15v4a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-4"/></svg></div>
+      <h3>Drop your images here</h3><p>or click to browse</p>
+      <span class="pill"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M12 5v14"/></svg>Choose images</span>
+      <div class="fmts">JPG · PNG</div>
+    </div>
+
+    <div id="ws" class="hidden" style="margin-top:22px">
+      <div class="panel" style="margin-bottom:16px"><div class="toolbar" style="align-items:flex-end">
+        <div class="field" style="min-width:150px"><label>Page size</label><select class="input" id="size"><option value="fit">Match image</option><option value="a4">A4</option><option value="letter">Letter</option></select></div>
+        <div class="field" style="min-width:150px"><label>Orientation</label><select class="input" id="orient"><option value="auto">Auto</option><option value="portrait">Portrait</option><option value="landscape">Landscape</option></select></div>
+        <div class="field" style="min-width:170px"><label>Margin <span class="mono mv" style="color:var(--text)">0</span></label><input class="input" id="margin" type="range" min="0" max="80" value="0" style="padding:0;background:var(--surface-2)"></div>
+        <div class="spacer"></div><button class="btn" id="clear">Clear</button>
+        <button class="btn primary" id="make"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/></svg>Create PDF</button>
+      </div></div>
+      <div class="thumbs" id="list"></div>
+    </div>
+  </div>
+</main>
+
+<script src="../assets/shell.js"></script>
+<script>
+(function(){
+  var $=Kilo.$,$$=Kilo.$$;
+  Kilo.mountShell({active:"pdf",base:"../"});
+  var PDFLIB="https://unpkg.com/pdf-lib@1.17.1/dist/pdf-lib.min.js";
+  var drop=$("#drop"),ws=$("#ws"),list=$("#list");var imgs=[],uid=0;
+  Kilo.dropzone(drop,handle,{accept:"image/png,image/jpeg"});
+  $("#margin").addEventListener("input",function(){$(".mv").textContent=this.value;});
+  $("#clear").addEventListener("click",function(){imgs=[];list.innerHTML="";ws.classList.add("hidden");});
+  $("#make").addEventListener("click",make);
+
+  function handle(fl){var arr=[].slice.call(fl).filter(function(f){return f.type==="image/jpeg"||f.type==="image/png";});
+    if(!arr.length){Kilo.toast("Please choose JPG or PNG images",true);return;}arr.forEach(add);ws.classList.remove("hidden");}
+  function add(file){var id=++uid,url=URL.createObjectURL(file);var it={id:id,file:file,url:url};imgs.push(it);
+    var t=document.createElement("div");t.className="thumb";t.id="t-"+id;t.draggable=true;
+    t.innerHTML='<img><button class="x" aria-label="Remove">'+Kilo.icons.x+'</button><div class="pn">'+Kilo.esc(file.name)+'</div>';
+    list.appendChild(t);$("img",t).src=url;$(".x",t).addEventListener("click",function(e){e.stopPropagation();imgs=imgs.filter(function(x){return x!==it;});t.remove();if(!imgs.length)ws.classList.add("hidden");});
+    t.addEventListener("dragstart",function(){t.classList.add("dragging");});
+    t.addEventListener("dragend",function(){t.classList.remove("dragging");order();});
+    t.addEventListener("dragover",function(e){e.preventDefault();var d=$(".dragging",list);if(!d||d===t)return;var r=t.getBoundingClientRect();list.insertBefore(d,(e.clientX>r.left+r.width/2)?t.nextSibling:t);});
+  }
+  function order(){var ids=$$(".thumb",list).map(function(t){return +t.id.slice(2);});imgs.sort(function(a,b){return ids.indexOf(a.id)-ids.indexOf(b.id);});}
+  var SIZES={a4:[595.28,841.89],letter:[612,792]};
+  async function make(){if(!imgs.length){Kilo.toast("Add some images",true);return;}order();Kilo.toast("Building PDF…");
+    try{await Kilo.lib(PDFLIB);var doc=await PDFLib.PDFDocument.create();var sz=$("#size").value,ori=$("#orient").value,m=+$("#margin").value;
+      for(var i=0;i<imgs.length;i++){var buf=await imgs[i].file.arrayBuffer();var emb,dim;
+        if(imgs[i].file.type==="image/png"){emb=await doc.embedPng(buf);}else{emb=await doc.embedJpg(buf);}
+        var iw=emb.width,ih=emb.height,pw,ph;
+        if(sz==="fit"){pw=iw+m*2;ph=ih+m*2;}else{var base=SIZES[sz];var land=(ori==="landscape")||(ori==="auto"&&iw>ih);pw=land?base[1]:base[0];ph=land?base[0]:base[1];}
+        var page=doc.addPage([pw,ph]);var aw=pw-m*2,ah=ph-m*2;var s=Math.min(aw/iw,ah/ih);var w=iw*s,h=ih*s;
+        page.drawImage(emb,{x:(pw-w)/2,y:(ph-h)/2,width:w,height:h});}
+      var bytes=await doc.save();await Kilo.download("images-kilo.pdf",new Blob([bytes],{type:"application/pdf"}));
+    }catch(e){Kilo.toast("Couldn't build the PDF",true);}
+  }
+})();
+</script>
+</body>
+</html>

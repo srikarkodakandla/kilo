@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Organize PDF — Kilo</title>
+<meta name="description" content="Reorder, rotate and delete PDF pages by dragging thumbnails, then rebuild the file. Free and 100% private — nothing is uploaded.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Ctext y='20' font-size='20'%3E%F0%9F%AA%B6%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700;12..96,800&family=Manrope:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/styles.css">
+<style>.thumb canvas{transition:transform .25s}.thumb{cursor:grab}</style>
+</head>
+<body>
+<main class="wrap">
+  <div class="tool-hero">
+    <div class="crumb"><a href="../index.html">Kilo</a><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg><a href="../index.html#pdf">PDF</a><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg><span>Organize</span></div>
+    <div class="ico" style="background:var(--danger-soft);color:var(--danger)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/></svg></div>
+    <h1>Organize <span class="grad">PDF</span></h1>
+    <p>Drag pages to reorder, rotate them, or delete the ones you don't need — then rebuild the PDF.</p>
+  </div>
+
+  <div class="tool-body">
+    <div class="drop" id="drop" role="button" tabindex="0" aria-label="Add a PDF">
+      <span class="scanline"></span>
+      <div class="drop-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="m8 7 4-4 4 4"/><path d="M20 15v4a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-4"/></svg></div>
+      <h3>Drop a PDF here</h3><p>or click to browse</p>
+      <span class="pill"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M12 5v14"/></svg>Choose PDF</span>
+    </div>
+
+    <div id="ws" class="hidden" style="margin-top:22px">
+      <div class="panel" style="margin-bottom:16px"><div class="toolbar">
+        <span class="mono" id="cnt" style="font-size:13px;color:var(--text-dim)"></span>
+        <span class="mono" style="font-size:12px;color:var(--text-faint)">Drag to reorder · hover a page for controls</span>
+        <div class="spacer"></div><button class="btn" id="change">New PDF</button>
+        <button class="btn primary" id="save"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/></svg>Save PDF</button>
+      </div></div>
+      <div class="loading hidden" id="load"><span class="spin"></span><span>Rendering pages…</span></div>
+      <div class="thumbs" id="list"></div>
+    </div>
+  </div>
+</main>
+
+<script src="../assets/shell.js"></script>
+<script>
+(function(){
+  var $=Kilo.$,$$=Kilo.$$;
+  Kilo.mountShell({active:"pdf",base:"../"});
+  var PDFLIB="https://unpkg.com/pdf-lib@1.17.1/dist/pdf-lib.min.js";
+  var PDFJS="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js",PDFJSW="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
+  var drop=$("#drop"),ws=$("#ws"),list=$("#list"),load=$("#load"),cnt=$("#cnt");
+  var buf=null,name="document";
+  var dz=Kilo.dropzone(drop,handle,{accept:"application/pdf",multiple:false});
+  $("#change").addEventListener("click",function(){dz.open();});
+  $("#save").addEventListener("click",save);
+
+  async function handle(fl){var f=fl[0];if(!f||!/pdf/i.test(f.type+f.name)){Kilo.toast("Please choose a PDF",true);return;}
+    name=f.name.replace(/\.pdf$/i,"");buf=await f.arrayBuffer();ws.classList.remove("hidden");load.classList.remove("hidden");list.innerHTML="";
+    await Kilo.lib(PDFJS);pdfjsLib.GlobalWorkerOptions.workerSrc=PDFJSW;
+    var doc=await pdfjsLib.getDocument({data:buf.slice(0)}).promise;
+    for(var p=1;p<=doc.numPages;p++){var pg=await doc.getPage(p);var vp=pg.getViewport({scale:1});var sc=Math.min(150/vp.width,200/vp.height);var v=pg.getViewport({scale:sc});
+      var t=document.createElement("div");t.className="thumb";t.draggable=true;t.dataset.src=p-1;t.dataset.rot=0;
+      t.innerHTML='<canvas></canvas><button class="rot" title="Rotate">'+Kilo.icons.rotate+'</button><button class="x" title="Delete">'+Kilo.icons.x+'</button><div class="pn">Page '+p+'</div>';
+      list.appendChild(t);var cv=$("canvas",t);cv.width=v.width;cv.height=v.height;await pg.render({canvasContext:cv.getContext("2d"),viewport:v}).promise;wire(t);}
+    load.classList.add("hidden");recount();}
+
+  function wire(t){
+    $(".x",t).addEventListener("click",function(e){e.stopPropagation();t.remove();recount();});
+    $(".rot",t).addEventListener("click",function(e){e.stopPropagation();var r=(+t.dataset.rot+90)%360;t.dataset.rot=r;$("canvas",t).style.transform="rotate("+r+"deg)";});
+    t.addEventListener("dragstart",function(){t.classList.add("dragging");});
+    t.addEventListener("dragend",function(){t.classList.remove("dragging");recount();});
+    t.addEventListener("dragover",function(e){e.preventDefault();var d=$(".dragging",list);if(!d||d===t)return;var r=t.getBoundingClientRect();list.insertBefore(d,(e.clientX>r.left+r.width/2)?t.nextSibling:t);});
+  }
+  function recount(){var ts=$$(".thumb",list);ts.forEach(function(t,i){$(".pn",t).textContent=(i+1);});cnt.textContent=ts.length+" page"+(ts.length!==1?"s":"");}
+
+  async function save(){if(!buf)return;var ts=$$(".thumb",list);if(!ts.length){Kilo.toast("No pages left",true);return;}
+    Kilo.toast("Saving…");await Kilo.lib(PDFLIB);
+    try{var src=await PDFLib.PDFDocument.load(buf,{ignoreEncryption:true});var out=await PDFLib.PDFDocument.create();
+      var order=ts.map(function(t){return +t.dataset.src;});var cp=await out.copyPages(src,order);
+      cp.forEach(function(pg,i){var extra=+ts[i].dataset.rot||0;if(extra){var cur=pg.getRotation().angle||0;pg.setRotation(PDFLib.degrees((cur+extra)%360));}out.addPage(pg);});
+      var bytes=await out.save();await Kilo.download(name+"-organized.pdf",new Blob([bytes],{type:"application/pdf"}));
+    }catch(e){Kilo.toast("Couldn't save the PDF",true);}}
+})();
+</script>
+</body>
+</html>

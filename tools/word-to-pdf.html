@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Word to PDF — Kilo</title>
+<meta name="description" content="Convert a Word document (.docx) to PDF right in your browser. Free and 100% private — your document is never uploaded.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Ctext y='20' font-size='20'%3E%F0%9F%AA%B6%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700;12..96,800&family=Manrope:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/styles.css">
+<style>.page{background:#fff;color:#111;width:794px;max-width:100%;padding:64px 72px;font-family:Georgia,serif;font-size:16px;line-height:1.6}
+.page h1{font-size:28px}.page h2{font-size:23px}.page h3{font-size:19px}.page img{max-width:100%}.page table{border-collapse:collapse}.page td,.page th{border:1px solid #ccc;padding:6px}
+.docstage{margin-top:18px;background:var(--surface-2);border:1px solid var(--border);border-radius:var(--radius);padding:24px;display:grid;place-items:start center;overflow:auto;max-height:70vh}</style>
+</head>
+<body>
+<main class="wrap">
+  <div class="tool-hero">
+    <div class="crumb"><a href="../index.html">Kilo</a><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg><a href="../index.html#document">Documents</a><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg><span>Word to PDF</span></div>
+    <div class="ico" style="background:var(--info-soft);color:var(--info)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z"/><path d="M14 2v6h6"/></svg></div>
+    <h1>Word to <span class="grad">PDF</span> <span class="tag beta" style="position:static;border-radius:8px;font-size:12px;vertical-align:middle">beta</span></h1>
+    <p>Turn a .docx into a shareable PDF. It's rendered in your browser, so it never leaves your device.</p>
+  </div>
+
+  <div class="tool-body">
+    <div class="drop" id="drop" role="button" tabindex="0" aria-label="Add a Word document">
+      <span class="scanline"></span>
+      <div class="drop-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="m8 7 4-4 4 4"/><path d="M20 15v4a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-4"/></svg></div>
+      <h3>Drop a .docx here</h3><p>or click to browse</p>
+      <span class="pill"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M12 5v14"/></svg>Choose document</span>
+      <div class="fmts">DOCX</div>
+    </div>
+
+    <div id="ws" class="hidden" style="margin-top:22px">
+      <div class="toolbar" style="margin-bottom:6px"><span class="mono" id="meta" style="font-size:13px;color:var(--text-dim)"></span><div class="spacer"></div>
+        <button class="btn" id="change">New file</button>
+        <button class="btn primary" id="dl"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/></svg>Download PDF</button></div>
+      <div class="note warn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 16v-4M12 8h.01"/></svg><span>Text, headings, lists, tables and images convert well. Very intricate Word layouts (columns, precise spacing) may shift slightly.</span></div>
+      <div class="docstage"><div class="page" id="preview"></div></div>
+    </div>
+  </div>
+</main>
+
+<script src="../assets/shell.js"></script>
+<script>
+(function(){
+  var $=Kilo.$;
+  Kilo.mountShell({active:"document",base:"../"});
+  var MAMMOTH="https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.6.0/mammoth.browser.min.js";
+  var H2PDF="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js";
+  var drop=$("#drop"),ws=$("#ws"),preview=$("#preview"),name="document";
+  var dz=Kilo.dropzone(drop,handle,{accept:".docx",multiple:false});
+  $("#change").addEventListener("click",function(){dz.open();});
+  $("#dl").addEventListener("click",dl);
+  async function handle(fl){var f=fl[0];if(!f||!/\.docx$/i.test(f.name)){Kilo.toast("Please choose a .docx file",true);return;}
+    name=f.name.replace(/\.docx$/i,"");Kilo.toast("Rendering…");await Kilo.lib(MAMMOTH);
+    try{var buf=await f.arrayBuffer();var res=await mammoth.convertToHtml({arrayBuffer:buf},{convertImage:mammoth.images.imgElement(function(img){return img.read("base64").then(function(b){return{src:"data:"+img.contentType+";base64,"+b};});})});
+      preview.innerHTML=res.value||"<p>(empty document)</p>";ws.classList.remove("hidden");$("#meta").textContent=f.name;}
+    catch(e){Kilo.toast("Couldn't read that .docx",true);}}
+  async function dl(){Kilo.toast("Building PDF…");await Kilo.lib(H2PDF);
+    var opt={margin:[40,40,40,40],filename:name+".pdf",image:{type:"jpeg",quality:.96},html2canvas:{scale:2,useCORS:true},jsPDF:{unit:"pt",format:"a4"},pagebreak:{mode:["css","legacy"]}};
+    try{if(window.claude&&typeof window.claude.use==="function"){var d=await window.claude.use("downloads");
+        if(d){var blob=await html2pdf().set(opt).from(preview).outputPdf("blob");await d.save({filename:name+".pdf",data:blob});Kilo.toast("Saved "+name+".pdf");return;}}
+      await html2pdf().set(opt).from(preview).save();}
+    catch(e){Kilo.toast("Couldn't build the PDF",true);}}
+})();
+</script>
+</body>
+</html>

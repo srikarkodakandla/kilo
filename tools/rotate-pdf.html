@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rotate PDF — Kilo</title>
+<meta name="description" content="Rotate the pages of a PDF — all at once or one at a time — then download the fixed file. Free and 100% private, nothing is uploaded.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Ctext y='20' font-size='20'%3E%F0%9F%AA%B6%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700;12..96,800&family=Manrope:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/styles.css">
+<style>.thumb canvas{transition:transform .25s}</style>
+</head>
+<body>
+<main class="wrap">
+  <div class="tool-hero">
+    <div class="crumb"><a href="../index.html">Kilo</a><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg><a href="../index.html#pdf">PDF</a><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg><span>Rotate</span></div>
+    <div class="ico" style="background:var(--danger-soft);color:var(--danger)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/></svg></div>
+    <h1>Rotate <span class="grad">PDF</span></h1>
+    <p>Turn crooked pages the right way up. Rotate everything at once, or click a single page.</p>
+  </div>
+
+  <div class="tool-body">
+    <div class="drop" id="drop" role="button" tabindex="0" aria-label="Add a PDF">
+      <span class="scanline"></span>
+      <div class="drop-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="m8 7 4-4 4 4"/><path d="M20 15v4a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-4"/></svg></div>
+      <h3>Drop a PDF here</h3><p>or click to browse</p>
+      <span class="pill"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M12 5v14"/></svg>Choose PDF</span>
+    </div>
+
+    <div id="ws" class="hidden" style="margin-top:22px">
+      <div class="panel" style="margin-bottom:16px"><div class="toolbar">
+        <button class="btn" id="l">↺ Rotate all left</button><button class="btn" id="r">↻ Rotate all right</button><button class="btn" id="f">⤢ Flip all 180°</button>
+        <div class="spacer"></div><span class="mono" style="font-size:12px;color:var(--text-faint)">Tip: click a page to rotate just that one</span>
+        <button class="btn primary" id="save"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/></svg>Save PDF</button>
+      </div></div>
+      <div class="loading hidden" id="load"><span class="spin"></span><span>Rendering pages…</span></div>
+      <div class="thumbs" id="list"></div>
+    </div>
+  </div>
+</main>
+
+<script src="../assets/shell.js"></script>
+<script>
+(function(){
+  var $=Kilo.$,$$=Kilo.$$;
+  Kilo.mountShell({active:"pdf",base:"../"});
+  var PDFLIB="https://unpkg.com/pdf-lib@1.17.1/dist/pdf-lib.min.js";
+  var PDFJS="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js",PDFJSW="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
+  var drop=$("#drop"),ws=$("#ws"),list=$("#list"),load=$("#load");
+  var buf=null,name="document",n=0,rot=[];
+  var dz=Kilo.dropzone(drop,handle,{accept:"application/pdf",multiple:false});
+  $("#l").addEventListener("click",function(){bump(-90);});
+  $("#r").addEventListener("click",function(){bump(90);});
+  $("#f").addEventListener("click",function(){bump(180);});
+  $("#save").addEventListener("click",save);
+
+  async function handle(fl){var f=fl[0];if(!f||!/pdf/i.test(f.type+f.name)){Kilo.toast("Please choose a PDF",true);return;}
+    name=f.name.replace(/\.pdf$/i,"");buf=await f.arrayBuffer();ws.classList.remove("hidden");load.classList.remove("hidden");list.innerHTML="";
+    await Kilo.lib(PDFJS);pdfjsLib.GlobalWorkerOptions.workerSrc=PDFJSW;
+    var doc=await pdfjsLib.getDocument({data:buf.slice(0)}).promise;n=doc.numPages;rot=new Array(n).fill(0);
+    for(var p=1;p<=n;p++){var pg=await doc.getPage(p);var vp=pg.getViewport({scale:1});var sc=Math.min(150/vp.width,200/vp.height);var v=pg.getViewport({scale:sc});
+      var t=document.createElement("div");t.className="thumb";t.dataset.i=p-1;t.innerHTML='<canvas></canvas><div class="pn">Page '+p+'</div>';list.appendChild(t);
+      var cv=$("canvas",t);cv.width=v.width;cv.height=v.height;await pg.render({canvasContext:cv.getContext("2d"),viewport:v}).promise;
+      (function(i,t){t.addEventListener("click",function(){rot[i]=(rot[i]+90)%360;apply(i,t);});})(p-1,t);}
+    load.classList.add("hidden");}
+  function apply(i,t){$("canvas",t).style.transform="rotate("+rot[i]+"deg)";}
+  function bump(d){for(var i=0;i<n;i++){rot[i]=((rot[i]+d)%360+360)%360;apply(i,$$(".thumb",list)[i]);}}
+
+  async function save(){if(!buf)return;Kilo.toast("Saving…");await Kilo.lib(PDFLIB);
+    try{var doc=await PDFLib.PDFDocument.load(buf,{ignoreEncryption:true});var pages=doc.getPages();
+      pages.forEach(function(pg,i){var cur=pg.getRotation().angle||0;pg.setRotation(PDFLib.degrees((cur+(rot[i]||0))%360));});
+      var bytes=await doc.save();await Kilo.download(name+"-rotated.pdf",new Blob([bytes],{type:"application/pdf"}));
+    }catch(e){Kilo.toast("Couldn't save the PDF",true);}}
+})();
+</script>
+</body>
+</html>

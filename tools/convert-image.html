@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Convert Image — Kilo</title>
+<meta name="description" content="Convert images between WebP, JPG and PNG in your browser. Batch convert, adjust quality, and download — free, unlimited, and 100% private.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Ctext y='20' font-size='20'%3E%F0%9F%AA%B6%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700;12..96,800&family=Manrope:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/styles.css">
+</head>
+<body>
+<main class="wrap">
+  <div class="tool-hero">
+    <div class="crumb"><a href="../index.html">Kilo</a><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg><a href="../index.html#image">Image</a><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg><span>Convert</span></div>
+    <div class="ico" style="background:var(--accent-soft);color:var(--accent)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12a8 8 0 0 1 13-6.3L21 8"/><path d="M20 4v4h-4"/><path d="M20 12a8 8 0 0 1-13 6.3L3 16"/><path d="M4 20v-4h4"/></svg></div>
+    <h1>Convert <span class="grad">Image</span></h1>
+    <p>Change images to WebP, JPG or PNG. Convert a whole batch at once, right in your browser.</p>
+  </div>
+
+  <div class="tool-body">
+    <div class="drop" id="drop" role="button" tabindex="0" aria-label="Add images">
+      <span class="scanline"></span>
+      <div class="drop-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="m8 7 4-4 4 4"/><path d="M20 15v4a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-4"/></svg></div>
+      <h3>Drop your images here</h3><p>or click to browse</p>
+      <span class="pill"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M12 5v14"/></svg>Choose images</span>
+      <div class="fmts">JPG · PNG · WEBP · GIF · BMP</div>
+    </div>
+
+    <div id="ws" class="hidden" style="margin-top:22px">
+      <div class="panel" style="margin-bottom:16px">
+        <div class="toolbar">
+          <div class="field" style="min-width:200px"><label>Convert all to</label>
+            <div class="seg fmt"><button data-f="image/webp" class="on">WebP</button><button data-f="image/jpeg">JPG</button><button data-f="image/png">PNG</button></div>
+          </div>
+          <div class="field" style="min-width:220px" id="qWrap"><label>Quality <span class="mono qv" style="color:var(--text)">80%</span></label>
+            <input class="input" id="q" type="range" min="10" max="100" value="80" style="padding:0;background:var(--surface-2)"></div>
+          <div class="spacer"></div>
+          <button class="btn" id="clear">Clear</button>
+          <button class="btn primary" id="dlall"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/></svg>Download all</button>
+        </div>
+      </div>
+      <div class="thumbs" id="list"></div>
+    </div>
+  </div>
+</main>
+
+<script src="../assets/shell.js"></script>
+<script>
+(function(){
+  var $=Kilo.$,$$=Kilo.$$;
+  Kilo.mountShell({active:"image",base:"../"});
+  var drop=$("#drop"),ws=$("#ws"),list=$("#list");
+  var items=[],uid=0,format="image/webp",quality=0.8;
+
+  Kilo.dropzone(drop,handle,{accept:"image/*"});
+  $$(".fmt button").forEach(function(b){b.addEventListener("click",function(){
+    $$(".fmt button").forEach(function(x){x.classList.remove("on");});b.classList.add("on");
+    format=b.getAttribute("data-f");$("#qWrap").style.opacity=format==="image/png"?.45:1;$("#q").disabled=format==="image/png";
+    items.forEach(convert);});});
+  $("#q").addEventListener("input",function(e){quality=e.target.value/100;$(".qv").textContent=e.target.value+"%";
+    clearTimeout(window._t);window._t=setTimeout(function(){items.forEach(convert);},160);});
+  $("#clear").addEventListener("click",function(){items.slice().forEach(remove);});
+  $("#dlall").addEventListener("click",async function(){var r=items.filter(function(i){return i.blob;});
+    if(!r.length){Kilo.toast("Nothing ready",true);return;}for(var i=0;i<r.length;i++)await dl(r[i]);});
+
+  function handle(files){var arr=[].slice.call(files).filter(function(f){return f.type.indexOf("image/")===0;});
+    if(!arr.length){Kilo.toast("Please choose images",true);return;}arr.forEach(add);ws.classList.remove("hidden");}
+  function add(file){var id=++uid,url=URL.createObjectURL(file);var it={id:id,name:file.name,orig:file.size,url:url,img:null,blob:null,outURL:null};
+    items.push(it);var t=document.createElement("div");t.className="thumb";t.id="t-"+id;t.style.aspectRatio="1/1";
+    t.innerHTML='<img><button class="x" aria-label="Remove">'+Kilo.icons.x+'</button><div class="pn"></div>';
+    list.appendChild(t);$("img",t).src=url;$(".x",t).addEventListener("click",function(){remove(it);});t.addEventListener("click",function(e){if(e.target.closest(".x"))return;if(it.blob)dl(it);});
+    var img=new Image();img.onload=function(){it.img=img;convert(it);};img.src=url;}
+  function convert(it){if(!it.img)return;var cv=document.createElement("canvas");cv.width=it.img.naturalWidth;cv.height=it.img.naturalHeight;
+    var ctx=cv.getContext("2d");if(format==="image/jpeg"){ctx.fillStyle="#fff";ctx.fillRect(0,0,cv.width,cv.height);}
+    ctx.drawImage(it.img,0,0);var q=format==="image/png"?undefined:quality;
+    cv.toBlob(function(b){if(!b)return;if(it.outURL)URL.revokeObjectURL(it.outURL);it.blob=b;it.outURL=URL.createObjectURL(b);
+      var t=$("#t-"+it.id);if(t)$(".pn",t).textContent=ext(format).toUpperCase()+" · "+Kilo.bytes(b.size);},format,q);}
+  function remove(it){items=items.filter(function(x){return x!==it;});var t=$("#t-"+it.id);if(t)t.remove();
+    URL.revokeObjectURL(it.url);if(it.outURL)URL.revokeObjectURL(it.outURL);if(!items.length)ws.classList.add("hidden");}
+  function ext(f){return f==="image/webp"?"webp":f==="image/png"?"png":"jpg";}
+  async function dl(it){if(!it.blob)return;await Kilo.download(it.name.replace(/\.[^.]+$/,"")+"."+ext(format),it.blob);}
+})();
+</script>
+</body>
+</html>

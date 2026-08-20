@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Compress PDF — Kilo</title>
+<meta name="description" content="Shrink a heavy PDF right in your browser. Choose a compression level and download a lighter file — free and 100% private.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Ctext y='20' font-size='20'%3E%F0%9F%AA%B6%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700;12..96,800&family=Manrope:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/styles.css">
+</head>
+<body>
+<main class="wrap">
+  <div class="tool-hero">
+    <div class="crumb"><a href="../index.html">Kilo</a><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg><a href="../index.html#pdf">PDF</a><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg><span>Compress</span></div>
+    <div class="ico" style="background:var(--danger-soft);color:var(--danger)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V5a1 1 0 0 1 1-1h4M20 9V5a1 1 0 0 0-1-1h-4M4 15v4a1 1 0 0 0 1 1h4M20 15v4a1 1 0 0 1-1 1h-4"/></svg></div>
+    <h1>Compress <span class="grad">PDF</span></h1>
+    <p>Make a bulky PDF smaller so it's easy to email or upload elsewhere. Runs entirely on your device.</p>
+  </div>
+
+  <div class="tool-body">
+    <div class="drop" id="drop" role="button" tabindex="0" aria-label="Add a PDF">
+      <span class="scanline"></span>
+      <div class="drop-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="m8 7 4-4 4 4"/><path d="M20 15v4a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-4"/></svg></div>
+      <h3>Drop a PDF here</h3><p>or click to browse</p>
+      <span class="pill"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M12 5v14"/></svg>Choose PDF</span>
+    </div>
+
+    <div id="ws" class="hidden" style="margin-top:22px">
+      <div class="panel"><div class="toolbar" style="align-items:flex-end">
+        <div class="field" style="min-width:220px"><label>Compression level</label><div class="seg lvl"><button data-l="strong">Strong</button><button data-l="balanced" class="on">Balanced</button><button data-l="light">Light</button></div></div>
+        <div class="spacer"></div>
+        <div id="sizes" class="mono" style="font-size:14px"></div>
+        <button class="btn" id="change">New PDF</button>
+        <button class="btn primary" id="go"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V5a1 1 0 0 1 1-1h4"/></svg>Compress</button>
+      </div>
+      <div class="bar hidden" id="bar" style="margin-top:16px"><i></i></div>
+      <div class="loading hidden" id="load" style="margin-top:8px"><span class="spin"></span><span id="loadtxt">Working…</span></div>
+      <button class="btn primary block hidden" id="dl" style="margin-top:16px">Download compressed PDF</button>
+      </div>
+      <div class="note warn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 16v-4M12 8h.01"/></svg><span>This compressor rasterizes each page (great for scanned or image-heavy PDFs). Selectable text becomes part of the image. For text-only PDFs the savings may be smaller.</span></div>
+    </div>
+  </div>
+</main>
+
+<script src="../assets/shell.js"></script>
+<script>
+(function(){
+  var $=Kilo.$,$$=Kilo.$$;
+  Kilo.mountShell({active:"pdf",base:"../"});
+  var PDFLIB="https://unpkg.com/pdf-lib@1.17.1/dist/pdf-lib.min.js";
+  var PDFJS="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js",PDFJSW="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
+  var drop=$("#drop"),ws=$("#ws"),sizes=$("#sizes"),bar=$("#bar"),load=$("#load"),loadtxt=$("#loadtxt"),dlBtn=$("#dl");
+  var buf=null,name="document",origSize=0,level="balanced",outBlob=null;
+  var LV={strong:{scale:1.1,q:.5},balanced:{scale:1.5,q:.65},light:{scale:2.0,q:.8}};
+  var dz=Kilo.dropzone(drop,handle,{accept:"application/pdf",multiple:false});
+  $("#change").addEventListener("click",function(){dz.open();});
+  $$(".lvl button").forEach(function(b){b.addEventListener("click",function(){$$(".lvl button").forEach(function(x){x.classList.remove("on");});b.classList.add("on");level=b.getAttribute("data-l");});});
+  $("#go").addEventListener("click",go);
+  dlBtn.addEventListener("click",function(){if(outBlob)Kilo.download(name+"-compressed.pdf",outBlob);});
+
+  async function handle(fl){var f=fl[0];if(!f||!/pdf/i.test(f.type+f.name)){Kilo.toast("Please choose a PDF",true);return;}
+    name=f.name.replace(/\.pdf$/i,"");buf=await f.arrayBuffer();origSize=f.size;outBlob=null;dlBtn.classList.add("hidden");
+    ws.classList.remove("hidden");sizes.innerHTML='<span style="color:var(--text-faint)">Original: '+Kilo.bytes(origSize)+'</span>';}
+
+  async function go(){if(!buf)return;var cfg=LV[level];
+    await Kilo.lib(PDFJS);pdfjsLib.GlobalWorkerOptions.workerSrc=PDFJSW;await Kilo.lib(PDFLIB);
+    load.classList.remove("hidden");bar.classList.remove("hidden");dlBtn.classList.add("hidden");
+    try{
+      var src=await pdfjsLib.getDocument({data:buf.slice(0)}).promise;var out=await PDFLib.PDFDocument.create();var N=src.numPages;
+      for(var p=1;p<=N;p++){loadtxt.textContent="Compressing page "+p+" of "+N+"…";bar.querySelector("i").style.width=Math.round(p/N*100)+"%";
+        var pg=await src.getPage(p);var vp=pg.getViewport({scale:cfg.scale});
+        var cv=document.createElement("canvas");cv.width=vp.width;cv.height=vp.height;var ctx=cv.getContext("2d");
+        ctx.fillStyle="#fff";ctx.fillRect(0,0,cv.width,cv.height);await pg.render({canvasContext:ctx,viewport:vp}).promise;
+        var jpg=await new Promise(function(r){cv.toBlob(r,"image/jpeg",cfg.q);});var jb=await jpg.arrayBuffer();
+        var emb=await out.embedJpg(jb);var page=out.addPage([vp.width,vp.height]);page.drawImage(emb,{x:0,y:0,width:vp.width,height:vp.height});}
+      var bytes=await out.save();outBlob=new Blob([bytes],{type:"application/pdf"});
+      var pct=Math.max(0,Math.round((1-outBlob.size/origSize)*100));
+      sizes.innerHTML='<span style="color:var(--text-faint);text-decoration:line-through">'+Kilo.bytes(origSize)+'</span> → <b>'+Kilo.bytes(outBlob.size)+'</b> <span style="color:'+(outBlob.size<origSize?'var(--success)':'var(--text-faint)')+'">('+(outBlob.size<origSize?pct+'% smaller':'no gain')+')</span>';
+      dlBtn.classList.remove("hidden");Kilo.toast("Done — "+pct+"% smaller");
+    }catch(e){Kilo.toast("Couldn't compress this PDF",true);}
+    load.classList.add("hidden");bar.classList.add("hidden");}
+})();
+</script>
+</body>
+</html>

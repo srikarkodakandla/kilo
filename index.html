@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kilo — Free File Tools</title>
+<meta name="description" content="Compress, convert and edit PDFs, images, documents and spreadsheets — free and fully private. Every tool runs in your browser, so your files never leave your device.">
+<meta property="og:title" content="Kilo — Free File Tools That Never Upload Your Files">
+<meta property="og:description" content="Compress, convert and edit PDF, images, Word and spreadsheets right in your browser. Free, unlimited, and 100% private.">
+<meta property="og:type" content="website">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Ctext y='20' font-size='20'%3E%F0%9F%AA%B6%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700;12..96,800&family=Manrope:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/styles.css">
+</head>
+<body>
+
+<main>
+  <section class="hero">
+    <div class="hero-glow"></div>
+    <div class="wrap hero-in">
+      <span class="eyebrow rise d1"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="10" width="16" height="10" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>Your files never leave this device</span>
+      <h1 class="title rise d2">Every file tool you need.<br><span class="grad">None of them upload.</span></h1>
+      <p class="sub rise d3">Compress, convert and edit PDFs, images, documents and spreadsheets — free, unlimited, and completely private. It all runs right here in your browser.</p>
+      <div class="toolsearch rise d4">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
+        <input id="q" type="search" placeholder="Search 20+ tools — try “compress”, “pdf to word”, “csv”…" autocomplete="off" aria-label="Search tools">
+      </div>
+      <div class="trust rise d5">
+        <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>No uploads</span>
+        <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>No sign-up</span>
+        <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>Free forever</span>
+        <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>Works offline</span>
+      </div>
+    </div>
+  </section>
+
+  <div class="wrap" id="all">
+    <div id="cats"></div>
+    <p class="cat-empty hidden" id="noResults">No tools match that search. Try another word.</p>
+  </div>
+
+  <section class="blk" id="how">
+    <div class="wrap">
+      <div class="sec-head reveal"><span class="eyebrow">Why Kilo</span><h2>The private alternative to the big file sites</h2><p>Smallpdf, iLovePDF and CloudConvert send your files to their servers. Kilo doesn't have a server for your files at all.</p></div>
+      <div class="steps">
+        <div class="step reveal"><span class="num">01</span><div class="si"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="10" width="16" height="10" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg></div><h3>Truly private</h3><p>Every conversion happens inside your browser. Your contracts, photos and spreadsheets stay on your machine — always.</p></div>
+        <div class="step reveal"><span class="num">02</span><div class="si"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2 3 14h7l-1 8 10-12h-7l1-8Z"/></svg></div><h3>Instant &amp; offline</h3><p>No upload, no queue, no waiting. Once a page loads it keeps working even with no connection.</p></div>
+        <div class="step reveal"><span class="num">03</span><div class="si"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></div><h3>Free, no limits</h3><p>No watermarks, no daily caps, no “upgrade to unlock.” Because there's no server bill to pass on to you.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="blk" id="faq" style="padding-top:0">
+    <div class="wrap">
+      <div class="sec-head reveal"><span class="eyebrow">Questions</span><h2>Good to know</h2></div>
+      <div class="faq">
+        <details class="qa reveal"><summary>Are my files uploaded anywhere?<span class="c"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></span></summary><div class="a">No. Every tool processes files locally in your browser using WebAssembly. Nothing is sent to a server, which is why it works offline and stays completely private.</div></details>
+        <details class="qa reveal"><summary>Is it really free with no limits?<span class="c"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></span></summary><div class="a">Yes. Because the work happens on your own device there's no cost to pass on. No watermarks, no accounts, no caps.</div></details>
+        <details class="qa reveal"><summary>How good are the Word/PDF conversions?<span class="c"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></span></summary><div class="a">Tools marked <b>beta</b> (like PDF→Word and OCR) do the conversion in your browser and preserve text and structure well; very complex layouts may shift slightly. Everything else is full quality.</div></details>
+        <details class="qa reveal"><summary>Which browser should I use?<span class="c"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></span></summary><div class="a">Any modern browser — Chrome, Edge, Firefox or Safari. For the largest files, a desktop browser gives you the most memory to work with.</div></details>
+      </div>
+    </div>
+  </section>
+</main>
+
+<script src="assets/shell.js"></script>
+<script>
+(function(){
+  var $=Kilo.$,I=Kilo.icons;
+  Kilo.mountShell({active:"",base:""});
+
+  /* svg helper for tool icons */
+  function s(p,extra){return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">'+p+'</svg>';}
+
+  var CATS=[
+    {id:"pdf",name:"PDF Tools",cls:"c-pdf",icon:I.pdf},
+    {id:"image",name:"Image Tools",cls:"c-img",icon:I.image},
+    {id:"document",name:"Documents & Editors",cls:"c-doc",icon:I.doc},
+    {id:"spreadsheet",name:"Spreadsheets",cls:"c-sheet",icon:I.sheet}
+  ];
+
+  var TOOLS=[
+    /* PDF */
+    {c:"pdf",href:"tools/merge-pdf.html",title:"Merge PDF",desc:"Combine several PDFs into one, in the order you choose.",icon:s('<path d="M8 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2v-2"/><rect x="10" y="3" width="10" height="12" rx="2"/>')},
+    {c:"pdf",href:"tools/split-pdf.html",title:"Split PDF",desc:"Pull out pages or split one PDF into several files.",icon:s('<path d="M12 3v18"/><path d="M8 7 4 3v6M16 7l4-4v6"/><rect x="4" y="13" width="7" height="7" rx="1"/><rect x="13" y="13" width="7" height="7" rx="1"/>')},
+    {c:"pdf",href:"tools/compress-pdf.html",title:"Compress PDF",desc:"Shrink a heavy PDF while keeping it readable.",icon:s('<path d="M4 9V5a1 1 0 0 1 1-1h4M20 9V5a1 1 0 0 0-1-1h-4M4 15v4a1 1 0 0 0 1 1h4M20 15v4a1 1 0 0 1-1 1h-4"/>')},
+    {c:"pdf",href:"tools/organize-pdf.html",title:"Organize PDF",desc:"Reorder, rotate and delete pages by dragging thumbnails.",icon:s('<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/>')},
+    {c:"pdf",href:"tools/rotate-pdf.html",title:"Rotate PDF",desc:"Turn every page the right way up in one click.",icon:I.rotate},
+    {c:"pdf",href:"tools/jpg-to-pdf.html",title:"Images to PDF",desc:"Turn JPGs and PNGs into a single tidy PDF.",icon:s('<rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-5-5L5 21"/>')},
+    {c:"pdf",href:"tools/pdf-to-jpg.html",title:"PDF to Images",desc:"Export each page of a PDF as a high-res JPG or PNG.",icon:s('<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z"/><path d="M14 2v6h6"/><circle cx="10" cy="13" r="1.5"/><path d="m8 19 3-3 5 3"/>')},
+    {c:"pdf",href:"tools/pdf-editor.html",title:"PDF Editor",desc:"Add text, highlights, shapes and a signature to any PDF.",icon:I.edit,tag:"new"},
+    {c:"pdf",href:"tools/pdf-to-word.html",title:"PDF to Word",desc:"Turn a PDF into an editable Word document.",icon:s('<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z"/><path d="M14 2v6h6"/><path d="m8 13 1.5 5 1.5-4 1.5 4L15 13"/>'),tag:"beta"},
+    {c:"pdf",href:"tools/ocr-pdf.html",title:"OCR PDF",desc:"Make a scanned PDF searchable and copyable.",icon:s('<path d="M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2"/><path d="M7 12h10"/>'),tag:"beta"},
+    /* Image */
+    {c:"image",href:"tools/compress-image.html",title:"Compress Image",desc:"Cut image size by up to 80% with a live quality dial.",icon:s('<rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-5-5L5 21"/>')},
+    {c:"image",href:"tools/convert-image.html",title:"Convert Image",desc:"Convert between WebP, JPG, PNG and more.",icon:s('<path d="M4 12a8 8 0 0 1 13-6.3L21 8"/><path d="M20 4v4h-4"/><path d="M20 12a8 8 0 0 1-13 6.3L3 16"/><path d="M4 20v-4h4"/>')},
+    {c:"image",href:"tools/resize-image.html",title:"Resize Image",desc:"Set exact pixels or scale by percent, aspect locked.",icon:s('<path d="M15 3h6v6"/><path d="M9 21H3v-6"/><path d="M21 3l-7 7"/><path d="M3 21l7-7"/>')},
+    {c:"image",href:"tools/crop-image.html",title:"Crop Image",desc:"Trim to a region or a fixed aspect ratio.",icon:s('<path d="M6 2v14a2 2 0 0 0 2 2h14"/><path d="M18 22V8a2 2 0 0 0-2-2H2"/>')},
+    /* Documents */
+    {c:"document",href:"tools/doc-editor.html",title:"Document Editor",desc:"Write and format documents, export to Word or PDF.",icon:I.edit,tag:"new"},
+    {c:"document",href:"tools/word-to-pdf.html",title:"Word to PDF",desc:"Turn a .docx into a shareable PDF.",icon:s('<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z"/><path d="M14 2v6h6"/><path d="M9 15h6M9 11h2"/>'),tag:"beta"},
+    {c:"document",href:"tools/pdf-to-word.html",title:"PDF to Word",desc:"Turn a PDF into an editable Word document.",icon:s('<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z"/><path d="M14 2v6h6"/><path d="m8 13 1.5 5 1.5-4 1.5 4L15 13"/>'),tag:"beta"},
+    /* Spreadsheets */
+    {c:"spreadsheet",href:"tools/excel-to-csv.html",title:"Excel to CSV",desc:"Export any sheet of an .xlsx workbook to clean CSV.",icon:s('<rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M9 3v18"/>')},
+    {c:"spreadsheet",href:"tools/csv-to-excel.html",title:"CSV to Excel",desc:"Turn a CSV into a proper .xlsx workbook.",icon:s('<rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 15h18M15 3v18"/>')},
+    {c:"spreadsheet",href:"tools/json-to-csv.html",title:"JSON ⇄ CSV",desc:"Convert JSON arrays to CSV and back again.",icon:s('<path d="M8 3H7a2 2 0 0 0-2 2v4a2 2 0 0 1-2 2 2 2 0 0 1 2 2v4a2 2 0 0 0 2 2h1M16 3h1a2 2 0 0 1 2 2v4a2 2 0 0 0 2 2 2 2 0 0 0-2 2v4a2 2 0 0 1-2 2h-1"/>')}
+  ];
+
+  var cats=$("#cats"),noRes=$("#noResults");
+  function render(filter){
+    filter=(filter||"").trim().toLowerCase();
+    cats.innerHTML="";var any=false;
+    CATS.forEach(function(cat){
+      var items=TOOLS.filter(function(t){return t.c===cat.id && (!filter ||
+        (t.title+" "+t.desc).toLowerCase().indexOf(filter)>-1);});
+      if(!items.length)return;
+      any=true;
+      var sec=document.createElement("section");sec.className="cat";sec.id=cat.id;
+      var tiles=items.map(function(t){
+        return '<a class="tile '+cat.cls+'" href="'+t.href+'">'+
+          (t.tag?'<span class="tag '+t.tag+'">'+t.tag+'</span>':'')+
+          '<div class="ti">'+t.icon+'</div>'+
+          '<h3>'+Kilo.esc(t.title)+'</h3><p>'+Kilo.esc(t.desc)+'</p>'+
+          '<span class="arrow">'+I.chevron+'</span></a>';
+      }).join("");
+      sec.innerHTML='<div class="cat-head '+cat.cls+'"><span class="ci">'+cat.icon+'</span>'+
+        '<h2>'+cat.name+'</h2><span class="count">'+items.length+' tool'+(items.length>1?'s':'')+'</span></div>'+
+        '<div class="grid">'+tiles+'</div>';
+      cats.appendChild(sec);
+    });
+    noRes.classList.toggle("hidden",any);
+  }
+  render("");
+  $("#q").addEventListener("input",function(e){render(e.target.value);});
+})();
+</script>
+</body>
+</html>

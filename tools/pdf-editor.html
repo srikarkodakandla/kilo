@@ -1,0 +1,232 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PDF Editor — Kilo</title>
+<meta name="description" content="Edit a PDF in your browser — add text, highlights, freehand drawing and a signature, then save a new PDF. Free and 100% private, nothing uploaded.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Ctext y='20' font-size='20'%3E%F0%9F%AA%B6%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700;12..96,800&family=Manrope:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&family=Caveat:wght@600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/styles.css">
+<style>
+.etool{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:12px;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);box-shadow:var(--shadow);position:sticky;top:78px;z-index:20}
+.etool .sep{width:1px;height:26px;background:var(--border);margin:0 4px}
+.tbtn{display:inline-flex;align-items:center;gap:7px;padding:9px 12px;border-radius:10px;border:1px solid transparent;background:transparent;color:var(--text-dim);font-size:13px;font-weight:600;cursor:pointer;font-family:inherit;transition:.16s}
+.tbtn:hover{background:var(--surface-2);color:var(--text)}
+.tbtn.on{background:var(--accent-soft);color:var(--accent)}
+.tbtn svg{width:17px;height:17px}
+.estage{margin-top:18px;display:grid;place-items:center;background:var(--surface-2);border:1px solid var(--border);border-radius:var(--radius);padding:24px;overflow:auto;max-height:80vh}
+.pagewrap{position:relative;box-shadow:var(--shadow-lg);line-height:0}
+.pagewrap canvas{display:block}
+#draw{position:absolute;inset:0;z-index:2}
+#dom{position:absolute;inset:0;z-index:3}
+.ann{position:absolute;cursor:move;z-index:4}
+.ann.text{min-width:20px;font-family:Helvetica,Arial,sans-serif;outline:1px dashed transparent;padding:1px 2px;white-space:pre;line-height:1.15}
+.ann.text.sel,.ann.rect.sel,.ann.img.sel{outline:2px solid var(--accent)}
+.ann.rect{opacity:.4}
+.ann.img img{display:block;width:100%;height:100%;pointer-events:none}
+.ann .rz{position:absolute;right:-7px;bottom:-7px;width:14px;height:14px;background:#fff;border:1px solid var(--accent);border-radius:50%;cursor:nwse-resize;z-index:5}
+.ann .del{position:absolute;right:-9px;top:-9px;width:20px;height:20px;border-radius:50%;background:var(--danger);color:#fff;border:none;cursor:pointer;display:none;place-items:center;z-index:6}
+.ann.sel .del{display:grid}.ann .del svg{width:11px;height:11px}
+.swatch{width:26px;height:26px;border-radius:8px;border:2px solid var(--surface);box-shadow:0 0 0 1px var(--border);cursor:pointer;padding:0}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.5);display:none;place-items:center;z-index:200;padding:20px}
+.modal.on{display:grid}
+.modal-in{background:var(--surface);border-radius:var(--radius);padding:22px;max-width:520px;width:100%;box-shadow:var(--shadow-lg)}
+.modal h3{font-size:19px;margin-bottom:6px}.modal p{color:var(--text-dim);font-size:13.5px;margin-bottom:14px}
+#sigpad{width:100%;height:180px;background:var(--surface-2);border:1px dashed var(--border-strong);border-radius:var(--radius-sm);touch-action:none;cursor:crosshair}
+</style>
+</head>
+<body>
+<main class="wrap">
+  <div class="tool-hero">
+    <div class="crumb"><a href="../index.html">Kilo</a><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg><a href="../index.html#pdf">PDF</a><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg><span>Editor</span></div>
+    <div class="ico" style="background:var(--accent-soft);color:var(--accent)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg></div>
+    <h1>PDF <span class="grad">Editor</span></h1>
+    <p>Add text, highlights, drawings and your signature to any PDF — then save it. Everything stays on your device.</p>
+  </div>
+
+  <div class="tool-body">
+    <div class="drop" id="drop" role="button" tabindex="0" aria-label="Add a PDF">
+      <span class="scanline"></span>
+      <div class="drop-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="m8 7 4-4 4 4"/><path d="M20 15v4a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-4"/></svg></div>
+      <h3>Drop a PDF to edit</h3><p>or click to browse</p>
+      <span class="pill"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M12 5v14"/></svg>Choose PDF</span>
+    </div>
+
+    <div id="ws" class="hidden">
+      <div class="etool">
+        <button class="tbtn on" data-t="select" title="Select / move"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m3 3 7.07 17 2.51-7.39L20 10.07Z"/></svg>Select</button>
+        <button class="tbtn" data-t="text" title="Add text"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7V4h16v3M9 20h6M12 4v16"/></svg>Text</button>
+        <button class="tbtn" data-t="rect" title="Highlight"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 11-6 6v3h3l6-6"/><path d="m17 7 3-3 0 0a2.8 2.8 0 0 0-4-4l0 0-3 3"/><path d="m14 6 4 4"/></svg>Highlight</button>
+        <button class="tbtn" data-t="draw" title="Draw"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19l7-7 3 3-7 7-3-3z"/><path d="M18 13l-1.5-7.5L2 2l3.5 14.5L13 18z"/><path d="M2 2l7.586 7.586"/></svg>Draw</button>
+        <button class="tbtn" data-t="sign" title="Signature"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17s2-6 5-6 3 4 5 4 3-8 8-8"/><path d="M3 21h18"/></svg>Sign</button>
+        <button class="tbtn" data-t="image" title="Add image"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-5-5L5 21"/></svg>Image</button>
+        <div class="sep"></div>
+        <input type="color" class="swatch" id="color" value="#e0483d" title="Colour">
+        <select class="input" id="fsize" style="width:auto;padding:8px 10px"><option value="14">14</option><option value="18" selected>18</option><option value="24">24</option><option value="32">32</option><option value="48">48</option></select>
+        <div class="sep"></div>
+        <button class="icon-btn" id="prev" title="Previous page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg></button>
+        <span class="mono" id="pageno" style="font-size:13px;min-width:64px;text-align:center"></span>
+        <button class="icon-btn" id="next" title="Next page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg></button>
+        <div class="spacer" style="flex:1"></div>
+        <button class="btn primary" id="save"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/></svg>Save PDF</button>
+      </div>
+      <div class="estage"><div class="pagewrap" id="pagewrap"><canvas id="bg"></canvas><canvas id="draw"></canvas><div id="dom"></div></div></div>
+      <div class="note"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 16v-4M12 8h.01"/></svg><span>Pick a tool, then click or drag on the page. Use <b>Select</b> to move, resize or delete anything you've added. Edits are applied when you Save.</span></div>
+    </div>
+  </div>
+</main>
+
+<div class="modal" id="sigmodal"><div class="modal-in">
+  <h3>Draw your signature</h3><p>Sign with your mouse or finger, then add it to the page.</p>
+  <canvas id="sigpad"></canvas>
+  <div class="toolbar" style="margin-top:14px"><button class="btn" id="sigclear">Clear</button><div class="spacer"></div><button class="btn" id="sigcancel">Cancel</button><button class="btn primary" id="sigadd">Add to page</button></div>
+</div></div>
+
+<script src="../assets/shell.js"></script>
+<script>
+(function(){
+  var $=Kilo.$,$$=Kilo.$$;
+  Kilo.mountShell({active:"pdf",base:"../"});
+  var PDFLIB="https://unpkg.com/pdf-lib@1.17.1/dist/pdf-lib.min.js";
+  var PDFJS="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js",PDFJSW="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
+  var drop=$("#drop"),ws=$("#ws"),bg=$("#bg"),drawC=$("#draw"),dom=$("#dom"),wrap=$("#pagewrap");
+  var buf=null,name="document",pdfjsDoc=null,cur=1,scale=1.5;
+  var tool="select",color="#e0483d",fsize=18;
+  var pages={}; /* pageNum -> {anns:[], strokes:[]} */
+  var selected=null;
+
+  var dz=Kilo.dropzone(drop,handle,{accept:"application/pdf",multiple:false});
+  $$(".tbtn").forEach(function(b){b.addEventListener("click",function(){
+    var t=b.getAttribute("data-t");
+    if(t==="sign"){openSig();return;}
+    if(t==="image"){imgInput.click();return;}
+    setTool(t,b);});});
+  function setTool(t,b){tool=t;$$(".tbtn").forEach(function(x){x.classList.remove("on");});(b||$$('.tbtn[data-t="'+t+'"]')[0]).classList.add("on");
+    drawC.style.pointerEvents=(t==="draw")?"auto":"none";drawC.style.cursor=t==="draw"?"crosshair":"default";
+    dom.style.cursor=(t==="text"||t==="rect")?"crosshair":"default";select(null);}
+  $("#color").addEventListener("input",function(){color=this.value;if(selected&&selected.dataset.type==="text")selected.style.color=color;if(selected&&selected.dataset.type==="rect")selected.style.background=color;});
+  $("#fsize").addEventListener("change",function(){fsize=+this.value;if(selected&&selected.dataset.type==="text")selected.style.fontSize=(fsize*scale/1.5)+"px";});
+  $("#prev").addEventListener("click",function(){if(cur>1){cur--;renderPage();}});
+  $("#next").addEventListener("click",function(){if(pdfjsDoc&&cur<pdfjsDoc.numPages){cur++;renderPage();}});
+  $("#save").addEventListener("click",save);
+  document.addEventListener("keydown",function(e){if((e.key==="Delete"||e.key==="Backspace")&&selected&&document.activeElement===document.body){removeSel();}});
+
+  var imgInput=document.createElement("input");imgInput.type="file";imgInput.accept="image/png,image/jpeg";imgInput.hidden=true;document.body.appendChild(imgInput);
+  imgInput.addEventListener("change",function(e){var f=e.target.files[0];if(!f)return;var r=new FileReader();r.onload=function(){addImage(r.result,f.type);};r.readAsDataURL(f);imgInput.value="";});
+
+  async function handle(fl){var f=fl[0];if(!f||!/pdf/i.test(f.type+f.name)){Kilo.toast("Please choose a PDF",true);return;}
+    name=f.name.replace(/\.pdf$/i,"");buf=await f.arrayBuffer();ws.classList.remove("hidden");
+    await Kilo.lib(PDFJS);pdfjsLib.GlobalWorkerOptions.workerSrc=PDFJSW;
+    pdfjsDoc=await pdfjsLib.getDocument({data:buf.slice(0)}).promise;cur=1;pages={};renderPage();}
+
+  function pdata(n){if(!pages[n])pages[n]={anns:[],strokes:[]};return pages[n];}
+  async function renderPage(){var pg=await pdfjsDoc.getPage(cur);
+    var contW=wrap.parentElement.clientWidth-48;var vp1=pg.getViewport({scale:1});scale=Math.min(1.6,Math.max(.6,contW/vp1.width));
+    var vp=pg.getViewport({scale:scale});bg.width=vp.width;bg.height=vp.height;drawC.width=vp.width;drawC.height=vp.height;
+    wrap.style.width=vp.width+"px";wrap.style.height=vp.height+"px";dom.style.width=vp.width+"px";dom.style.height=vp.height+"px";
+    await pg.render({canvasContext:bg.getContext("2d"),viewport:vp}).promise;
+    $("#pageno").textContent=cur+" / "+pdfjsDoc.numPages;
+    dom.innerHTML="";var d=pdata(cur);d.anns.forEach(function(a){mountAnn(a);});redraw();}
+
+  /* ---- annotation DOM ---- */
+  function mountAnn(a){
+    var e=document.createElement("div");e.className="ann "+a.type;e.dataset.type=a.type;a.el=e;
+    e.style.left=a.x+"px";e.style.top=a.y+"px";
+    if(a.type==="text"){e.contentEditable="true";e.textContent=a.text||"Text";e.style.color=a.color;e.style.fontSize=(a.size*scale)+"px";
+      e.addEventListener("input",function(){a.text=e.textContent;});e.addEventListener("blur",function(){a.text=e.textContent;});}
+    if(a.type==="rect"){e.style.width=a.w+"px";e.style.height=a.h+"px";e.style.background=a.color;}
+    if(a.type==="img"){e.style.width=a.w+"px";e.style.height=a.h+"px";var im=document.createElement("img");im.src=a.src;e.appendChild(im);}
+    var del=document.createElement("button");del.className="del";del.innerHTML=Kilo.icons.x;del.addEventListener("click",function(ev){ev.stopPropagation();removeAnn(a);});e.appendChild(del);
+    if(a.type!=="text"){var rz=document.createElement("div");rz.className="rz";e.appendChild(rz);rz.addEventListener("pointerdown",function(ev){startResize(ev,a);});}
+    e.addEventListener("pointerdown",function(ev){if(ev.target.classList.contains("rz")||ev.target.classList.contains("del"))return;
+      if(tool!=="select"&&a.type==="text"){/*allow editing*/}select(a.el);if(a.type==="text"&&document.activeElement===e)return;startMove(ev,a);});
+    dom.appendChild(e);
+  }
+  function select(el){if(selected)selected.classList.remove("sel");selected=el;if(el)el.classList.add("sel");}
+  function removeAnn(a){var d=pdata(cur);d.anns=d.anns.filter(function(x){return x!==a;});if(a.el)a.el.remove();if(selected===a.el)selected=null;}
+  function removeSel(){if(!selected)return;var d=pdata(cur);var a=d.anns.filter(function(x){return x.el===selected;})[0];if(a)removeAnn(a);}
+
+  var mv=null;
+  function startMove(ev,a){ev.preventDefault();mv={a:a,px:ev.clientX,py:ev.clientY,x:a.x,y:a.y};
+    window.addEventListener("pointermove",onMove);window.addEventListener("pointerup",endMove);}
+  function onMove(ev){if(!mv)return;var a=mv.a;a.x=mv.x+(ev.clientX-mv.px);a.y=mv.y+(ev.clientY-mv.py);a.el.style.left=a.x+"px";a.el.style.top=a.y+"px";}
+  function endMove(){mv=null;window.removeEventListener("pointermove",onMove);window.removeEventListener("pointerup",endMove);}
+  var rzs=null;
+  function startResize(ev,a){ev.preventDefault();ev.stopPropagation();rzs={a:a,px:ev.clientX,py:ev.clientY,w:a.w,h:a.h};
+    window.addEventListener("pointermove",onRz);window.addEventListener("pointerup",endRz);}
+  function onRz(ev){if(!rzs)return;var a=rzs.a;a.w=Math.max(12,rzs.w+(ev.clientX-rzs.px));a.h=Math.max(12,rzs.h+(ev.clientY-rzs.py));a.el.style.width=a.w+"px";a.el.style.height=a.h+"px";}
+  function endRz(){rzs=null;window.removeEventListener("pointermove",onRz);window.removeEventListener("pointerup",endRz);}
+
+  /* ---- add via clicks on dom layer ---- */
+  var rectDrag=null;
+  dom.addEventListener("pointerdown",function(ev){
+    if(ev.target!==dom)return; select(null);
+    var r=dom.getBoundingClientRect(),x=ev.clientX-r.left,y=ev.clientY-r.top;
+    if(tool==="text"){var a={type:"text",x:x,y:y,text:"Text",color:color,size:fsize};pdata(cur).anns.push(a);mountAnn(a);select(a.el);setTimeout(function(){a.el.focus();document.execCommand&&document.getSelection&&getSelection().selectAllChildren(a.el);},0);}
+    else if(tool==="rect"){var a2={type:"rect",x:x,y:y,w:1,h:1,color:color};pdata(cur).anns.push(a2);mountAnn(a2);select(a2.el);rectDrag={a:a2,ox:x,oy:y};
+      window.addEventListener("pointermove",rectMove);window.addEventListener("pointerup",rectEnd);}
+  });
+  function rectMove(ev){if(!rectDrag)return;var r=dom.getBoundingClientRect();var x=ev.clientX-r.left,y=ev.clientY-r.top;var a=rectDrag.a;
+    a.x=Math.min(x,rectDrag.ox);a.y=Math.min(y,rectDrag.oy);a.w=Math.abs(x-rectDrag.ox);a.h=Math.abs(y-rectDrag.oy);
+    a.el.style.left=a.x+"px";a.el.style.top=a.y+"px";a.el.style.width=a.w+"px";a.el.style.height=a.h+"px";}
+  function rectEnd(){if(rectDrag&&(rectDrag.a.w<6||rectDrag.a.h<6))removeAnn(rectDrag.a);rectDrag=null;window.removeEventListener("pointermove",rectMove);window.removeEventListener("pointerup",rectEnd);}
+
+  function addImage(src,type){var a={type:"img",x:40,y:40,w:160,h:120,src:src,fmt:type};
+    var probe=new Image();probe.onload=function(){var s=Math.min(200/probe.width,200/probe.height,1);a.w=probe.width*s;a.h=probe.height*s;if(a.el){a.el.style.width=a.w+"px";a.el.style.height=a.h+"px";}};probe.src=src;
+    pdata(cur).anns.push(a);mountAnn(a);setTool("select");select(a.el);}
+
+  /* ---- freehand draw ---- */
+  var drawing=null;
+  drawC.addEventListener("pointerdown",function(ev){if(tool!=="draw")return;var r=drawC.getBoundingClientRect();
+    drawing={color:color,size:2.5,pts:[[ev.clientX-r.left,ev.clientY-r.top]]};pdata(cur).strokes.push(drawing);});
+  drawC.addEventListener("pointermove",function(ev){if(!drawing)return;var r=drawC.getBoundingClientRect();drawing.pts.push([ev.clientX-r.left,ev.clientY-r.top]);redraw();});
+  window.addEventListener("pointerup",function(){drawing=null;});
+  function redraw(){var ctx=drawC.getContext("2d");ctx.clearRect(0,0,drawC.width,drawC.height);var d=pdata(cur);
+    d.strokes.forEach(function(s){ctx.strokeStyle=s.color;ctx.lineWidth=s.size;ctx.lineCap="round";ctx.lineJoin="round";ctx.beginPath();
+      s.pts.forEach(function(p,i){i?ctx.lineTo(p[0],p[1]):ctx.moveTo(p[0],p[1]);});ctx.stroke();});}
+
+  /* ---- signature ---- */
+  var sigmodal=$("#sigmodal"),sigpad=$("#sigpad"),sigCtx,sigDrawing=false,sigHas=false;
+  function openSig(){sigmodal.classList.add("on");setTimeout(function(){sigpad.width=sigpad.clientWidth;sigpad.height=sigpad.clientHeight;sigCtx=sigpad.getContext("2d");sigCtx.lineWidth=2.5;sigCtx.lineCap="round";sigCtx.strokeStyle="#111";sigHas=false;},30);}
+  sigpad.addEventListener("pointerdown",function(e){sigDrawing=true;sigHas=true;var r=sigpad.getBoundingClientRect();sigCtx.beginPath();sigCtx.moveTo(e.clientX-r.left,e.clientY-r.top);});
+  sigpad.addEventListener("pointermove",function(e){if(!sigDrawing)return;var r=sigpad.getBoundingClientRect();sigCtx.lineTo(e.clientX-r.left,e.clientY-r.top);sigCtx.stroke();});
+  window.addEventListener("pointerup",function(){sigDrawing=false;});
+  $("#sigclear").addEventListener("click",function(){sigCtx.clearRect(0,0,sigpad.width,sigpad.height);sigHas=false;});
+  $("#sigcancel").addEventListener("click",function(){sigmodal.classList.remove("on");});
+  $("#sigadd").addEventListener("click",function(){if(!sigHas){Kilo.toast("Draw a signature first",true);return;}sigmodal.classList.remove("on");addImage(sigpad.toDataURL("image/png"),"image/png");});
+
+  /* ---- save via pdf-lib ---- */
+  async function save(){if(!buf)return;Kilo.toast("Saving…");await Kilo.lib(PDFLIB);
+    try{
+      var doc=await PDFLib.PDFDocument.load(buf,{ignoreEncryption:true});
+      var helv=await doc.embedFont(PDFLib.StandardFonts.Helvetica);var docPages=doc.getPages();
+      for(var n in pages){var d=pages[n];var idx=(+n)-1;if(idx<0||idx>=docPages.length)continue;var page=docPages[idx];
+        var pw=page.getWidth(),ph=page.getHeight();
+        // scale used at that page's render: recompute proportionally from stored render? we used dynamic scale; store per-page
+        var S=d.scale||scale;
+        // text + rect + img
+        for(var i=0;i<d.anns.length;i++){var a=d.anns[i];
+          if(a.type==="text"){var col=hex(a.color);var size=a.size;var tx=a.x/S;var ty=ph-(a.y/S)-size*0.82;
+            page.drawText(a.text||"",{x:tx,y:ty,size:size,font:helv,color:PDFLib.rgb(col[0],col[1],col[2])});}
+          else if(a.type==="rect"){var c=hex(a.color);page.drawRectangle({x:a.x/S,y:ph-(a.y/S)-(a.h/S),width:a.w/S,height:a.h/S,color:PDFLib.rgb(c[0],c[1],c[2]),opacity:.4});}
+          else if(a.type==="img"){var bytes=dataURLtoBytes(a.src);var emb=a.fmt==="image/png"?await doc.embedPng(bytes):await doc.embedJpg(bytes);
+            page.drawImage(emb,{x:a.x/S,y:ph-(a.y/S)-(a.h/S),width:a.w/S,height:a.h/S});}}
+        // freehand strokes
+        for(var s=0;s<d.strokes.length;s++){var st=d.strokes[s];var c2=hex(st.color);
+          for(var p=1;p<st.pts.length;p++){var p0=st.pts[p-1],p1=st.pts[p];
+            page.drawLine({start:{x:p0[0]/S,y:ph-p0[1]/S},end:{x:p1[0]/S,y:ph-p1[1]/S},thickness:st.size/S*1.2,color:PDFLib.rgb(c2[0],c2[1],c2[2])});}}
+      }
+      var out=await doc.save();await Kilo.download(name+"-edited.pdf",new Blob([out],{type:"application/pdf"}));
+    }catch(e){Kilo.toast("Couldn't save — "+e.message,true);}
+  }
+  function hex(h){h=h.replace("#","");return[parseInt(h.slice(0,2),16)/255,parseInt(h.slice(2,4),16)/255,parseInt(h.slice(4,6),16)/255];}
+  function dataURLtoBytes(u){var b=atob(u.split(",")[1]);var a=new Uint8Array(b.length);for(var i=0;i<b.length;i++)a[i]=b.charCodeAt(i);return a;}
+
+  /* store scale per page when rendered */
+  var _rp=renderPage;renderPage=async function(){await _rp();pdata(cur).scale=scale;};
+})();
+</script>
+</body>
+</html>

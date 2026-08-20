@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Split PDF — Kilo</title>
+<meta name="description" content="Extract pages from a PDF or split it into separate files. Select pages visually or by range, then download — free and 100% private.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Ctext y='20' font-size='20'%3E%F0%9F%AA%B6%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700;12..96,800&family=Manrope:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/styles.css">
+<style>.thumb.sel{outline:3px solid var(--accent);outline-offset:-1px}.thumb .ck{position:absolute;top:6px;left:6px;width:22px;height:22px;border-radius:6px;background:rgba(0,0,0,.55);display:grid;place-items:center;color:#fff}.thumb .ck svg{width:14px;height:14px;opacity:0}.thumb.sel .ck{background:var(--accent);color:var(--accent-ink)}.thumb.sel .ck svg{opacity:1}</style>
+</head>
+<body>
+<main class="wrap">
+  <div class="tool-hero">
+    <div class="crumb"><a href="../index.html">Kilo</a><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg><a href="../index.html#pdf">PDF</a><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg><span>Split</span></div>
+    <div class="ico" style="background:var(--danger-soft);color:var(--danger)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v18"/><rect x="4" y="13" width="7" height="7" rx="1"/><rect x="13" y="13" width="7" height="7" rx="1"/></svg></div>
+    <h1>Split <span class="grad">PDF</span></h1>
+    <p>Pick the pages you want and pull them into a new PDF — or split every page into its own file.</p>
+  </div>
+
+  <div class="tool-body">
+    <div class="drop" id="drop" role="button" tabindex="0" aria-label="Add a PDF">
+      <span class="scanline"></span>
+      <div class="drop-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="m8 7 4-4 4 4"/><path d="M20 15v4a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-4"/></svg></div>
+      <h3>Drop a PDF here</h3><p>or click to browse</p>
+      <span class="pill"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M12 5v14"/></svg>Choose PDF</span>
+    </div>
+
+    <div id="ws" class="hidden" style="margin-top:22px">
+      <div class="panel" style="margin-bottom:16px"><div class="toolbar" style="align-items:flex-end">
+        <div class="field" style="min-width:220px;flex:1"><label>Pages (e.g. 1-3, 5, 8-10)</label><input class="input" id="range" placeholder="all pages"></div>
+        <button class="btn" id="all">Select all</button><button class="btn" id="none">Clear</button>
+        <div class="spacer"></div>
+        <button class="btn" id="each"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/></svg>Each page → ZIP</button>
+        <button class="btn primary" id="extract"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/></svg>Extract selected</button>
+      </div><div class="mono" id="cnt" style="font-size:12.5px;color:var(--text-faint);margin-top:10px"></div></div>
+      <div class="loading hidden" id="load"><span class="spin"></span><span>Rendering pages…</span></div>
+      <div class="thumbs" id="list"></div>
+    </div>
+  </div>
+</main>
+
+<script src="../assets/shell.js"></script>
+<script>
+(function(){
+  var $=Kilo.$,$$=Kilo.$$;
+  Kilo.mountShell({active:"pdf",base:"../"});
+  var PDFLIB="https://unpkg.com/pdf-lib@1.17.1/dist/pdf-lib.min.js";
+  var PDFJS="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js",PDFJSW="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
+  var JSZIP="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js";
+  var drop=$("#drop"),ws=$("#ws"),list=$("#list"),load=$("#load"),cnt=$("#cnt");
+  var buf=null,name="document",n=0,sel={};
+  var dz=Kilo.dropzone(drop,handle,{accept:"application/pdf",multiple:false});
+  $("#all").addEventListener("click",function(){for(var i=1;i<=n;i++)sel[i]=true;syncUI();});
+  $("#none").addEventListener("click",function(){sel={};syncUI();});
+  $("#range").addEventListener("input",function(){parseRange(this.value);syncUI(true);});
+  $("#extract").addEventListener("click",extract);
+  $("#each").addEventListener("click",eachZip);
+
+  async function handle(fl){var f=fl[0];if(!f||!/pdf/i.test(f.type+f.name)){Kilo.toast("Please choose a PDF",true);return;}
+    name=f.name.replace(/\.pdf$/i,"");buf=await f.arrayBuffer();ws.classList.remove("hidden");load.classList.remove("hidden");list.innerHTML="";sel={};
+    await Kilo.lib(PDFJS);pdfjsLib.GlobalWorkerOptions.workerSrc=PDFJSW;
+    var doc=await pdfjsLib.getDocument({data:buf.slice(0)}).promise;n=doc.numPages;
+    for(var p=1;p<=n;p++){var pg=await doc.getPage(p);var vp=pg.getViewport({scale:1});var sc=Math.min(150/vp.width,200/vp.height);var v=pg.getViewport({scale:sc});
+      var t=document.createElement("div");t.className="thumb";t.dataset.p=p;
+      t.innerHTML='<canvas></canvas><span class="ck">'+Kilo.icons.check+'</span><div class="pn">Page '+p+'</div>';list.appendChild(t);
+      var cv=$("canvas",t);cv.width=v.width;cv.height=v.height;await pg.render({canvasContext:cv.getContext("2d"),viewport:v}).promise;
+      (function(p,t){t.addEventListener("click",function(){sel[p]=!sel[p];syncUI();});})(p,t);}
+    load.classList.add("hidden");syncUI();}
+
+  function parseRange(str){sel={};if(!str.trim())return;str.split(",").forEach(function(part){part=part.trim();var m=part.match(/^(\d+)\s*-\s*(\d+)$/);
+    if(m){for(var i=+m[1];i<=+m[2];i++)if(i>=1&&i<=n)sel[i]=true;}else if(/^\d+$/.test(part)){var v=+part;if(v>=1&&v<=n)sel[v]=true;}});}
+  function selectedList(){var a=[];for(var i=1;i<=n;i++)if(sel[i])a.push(i);return a;}
+  function syncUI(skipInput){$$(".thumb",list).forEach(function(t){t.classList.toggle("sel",!!sel[+t.dataset.p]);});
+    var s=selectedList();cnt.textContent=s.length?(s.length+" of "+n+" pages selected"):(n+" pages · none selected (extract uses all)");
+    if(!skipInput){/* keep range text as-is */}}
+
+  async function extract(){if(!buf)return;var pages=selectedList();if(!pages.length)for(var i=1;i<=n;i++)pages.push(i);
+    Kilo.toast("Extracting…");await Kilo.lib(PDFLIB);
+    try{var src=await PDFLib.PDFDocument.load(buf,{ignoreEncryption:true});var out=await PDFLib.PDFDocument.create();
+      var cp=await out.copyPages(src,pages.map(function(p){return p-1;}));cp.forEach(function(p){out.addPage(p);});
+      var bytes=await out.save();await Kilo.download(name+"-pages.pdf",new Blob([bytes],{type:"application/pdf"}));
+    }catch(e){Kilo.toast("Couldn't extract pages",true);}}
+
+  async function eachZip(){if(!buf)return;Kilo.toast("Splitting every page…");await Kilo.lib(PDFLIB);await Kilo.lib(JSZIP);
+    try{var src=await PDFLib.PDFDocument.load(buf,{ignoreEncryption:true});var zip=new JSZip();
+      for(var i=0;i<n;i++){var out=await PDFLib.PDFDocument.create();var cp=await out.copyPages(src,[i]);out.addPage(cp[0]);
+        var bytes=await out.save();zip.file(name+"-p"+String(i+1).padStart(3,"0")+".pdf",bytes);}
+      var b=await zip.generateAsync({type:"blob"});await Kilo.download(name+"-split.zip",b);
+    }catch(e){Kilo.toast("Couldn't split the PDF",true);}}
+})();
+</script>
+</body>
+</html>
