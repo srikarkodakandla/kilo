@@ -135,6 +135,12 @@
       '<a href="'+base+'index.html#document">Documents</a><a href="'+base+'index.html#spreadsheet">Spreadsheets</a></div>'+
       '<span class="mono">Runs entirely in your browser · © 2026 Kilo</span></div>';
     document.body.appendChild(foot);
+
+    /* Analytics: Cloudflare Web Analytics — privacy-first, cookieless, no consent banner needed */
+    var cfa=el("script");cfa.defer=true;cfa.src="https://static.cloudflareinsights.com/beacon.min.js";
+    cfa.setAttribute("data-cf-beacon",'{"token": "719f639d30104c42977c5aa3007921da"}');
+    document.body.appendChild(cfa);
+
     Kilo.revealInit();
   };
 })();
