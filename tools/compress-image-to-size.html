@@ -1,0 +1,183 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Compress Image to an Exact Size (KB) — Kilo</title>
+<meta name="description" content="Compress an image to an exact size — 100KB, 200KB, 500KB, under 1MB — right in your browser. Auto-tunes quality to hit your target. Free, unlimited and 100% private.">
+<meta property="og:title" content="Compress Image to an Exact Size — 100KB, 200KB, 1MB">
+<meta property="og:description" content="Hit an exact file-size target for any image, free and privately in your browser. Perfect for forms, uploads and email limits.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Ctext y='20' font-size='20'%3E%F0%9F%AA%B6%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700;12..96,800&family=Manrope:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/styles.css">
+<style>
+.targetrow{display:flex;flex-wrap:wrap;gap:16px;align-items:flex-end}
+.presets{display:flex;flex-wrap:wrap;gap:8px}
+.chip{padding:9px 15px;border-radius:100px;border:1px solid var(--border);background:var(--surface);font-family:"JetBrains Mono",monospace;font-size:12.5px;font-weight:600;color:var(--text-dim);cursor:pointer;transition:.18s}
+.chip:hover{border-color:var(--border-strong);color:var(--text)}
+.chip.on{background:var(--accent-soft);color:var(--accent);border-color:transparent}
+.tin{display:flex;align-items:center;gap:0;border:1px solid var(--border);border-radius:11px;overflow:hidden;background:var(--surface-2)}
+.tin input{width:96px;padding:11px 13px;border:none;background:transparent;color:var(--text);font-family:"JetBrains Mono",monospace;font-size:15px;font-weight:700}
+.tin input:focus{outline:none}
+.tin select{border:none;background:var(--surface);padding:11px 12px;font-family:"JetBrains Mono",monospace;font-weight:600;color:var(--text);cursor:pointer}
+.hit{display:inline-flex;align-items:center;gap:6px;font-family:"JetBrains Mono",monospace;font-size:12px;padding:4px 9px;border-radius:100px;font-weight:600}
+.hit.ok{background:var(--success-soft);color:var(--success)}.hit.near{background:var(--accent-soft);color:var(--accent)}
+</style>
+</head>
+<body>
+<main class="wrap">
+  <div class="tool-hero">
+    <div class="crumb"><a href="../index.html">Kilo</a><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg><a href="../index.html#image">Image</a><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg><span>Compress to size</span></div>
+    <div class="ico" style="background:var(--accent-soft);color:var(--accent)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 18 0 9 9 0 0 0-18 0Z"/><path d="M12 7v5l3 2"/></svg></div>
+    <h1>Compress Image to an <span class="grad">Exact Size</span></h1>
+    <p>Need a photo under 200KB for a form, or below 1MB to email? Set your target and Kilo auto-tunes the quality to hit it — privately, in your browser.</p>
+  </div>
+
+  <div class="tool-body">
+    <div class="panel" style="margin-bottom:18px">
+      <div class="targetrow">
+        <div class="field"><label>Target size</label>
+          <div class="tin"><input id="tval" type="number" min="1" value="200"><select id="tunit"><option value="1024">KB</option><option value="1048576">MB</option></select></div>
+        </div>
+        <div class="field" style="flex:1;min-width:220px"><label>Common targets</label>
+          <div class="presets" id="presets">
+            <button class="chip" data-b="51200">50 KB</button>
+            <button class="chip on" data-b="204800">200 KB</button>
+            <button class="chip" data-b="512000">500 KB</button>
+            <button class="chip" data-b="1048576">1 MB</button>
+            <button class="chip" data-b="2097152">2 MB</button>
+          </div>
+        </div>
+        <div class="field"><label>Format</label><div class="seg fmt"><button data-f="image/jpeg" class="on">JPG</button><button data-f="image/webp">WebP</button></div></div>
+      </div>
+    </div>
+
+    <div class="drop" id="drop" role="button" tabindex="0" aria-label="Add images">
+      <span class="scanline"></span>
+      <div class="drop-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="m8 7 4-4 4 4"/><path d="M20 15v4a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-4"/></svg></div>
+      <h3>Drop your images here</h3><p>or click to browse — we'll squeeze each one to your target</p>
+      <span class="pill"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M12 5v14"/></svg>Choose images</span>
+      <div class="fmts">JPG · PNG · WEBP · HEIC*  →  JPG · WEBP</div>
+    </div>
+
+    <div id="ws" class="hidden" style="margin-top:22px">
+      <div class="toolbar" style="margin-bottom:4px"><div class="mono" id="sum" style="font-size:13px;color:var(--text-dim)"></div><div class="spacer"></div>
+        <button class="btn" id="clear">Clear all</button>
+        <button class="btn primary" id="dlall"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/></svg>Download all</button></div>
+      <div id="list"></div>
+    </div>
+
+    <div class="note"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="10" width="16" height="10" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg><span><b>Private by design.</b> Every image is resized and re-compressed on your own device — nothing is ever uploaded.</span></div>
+
+    <!-- SEO content -->
+    <section class="blk" id="how" style="padding-bottom:20px">
+      <div class="sec-head reveal"><span class="eyebrow">How it works</span><h2>Hit an exact file size, automatically</h2><p>Instead of guessing at a quality slider, you tell Kilo the size you need and it does the math.</p></div>
+      <div class="steps">
+        <div class="step reveal"><span class="num">01</span><div class="si"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 7v5l3 2"/><circle cx="12" cy="12" r="9"/></svg></div><h3>Set your target</h3><p>Type a number or tap a preset — 50KB, 200KB, 500KB, 1MB. Whatever the form or upload asks for.</p></div>
+        <div class="step reveal"><span class="num">02</span><div class="si"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6"/></svg></div><h3>Kilo auto-tunes</h3><p>It searches for the highest quality that still fits under your target, shrinking the image only if it has to.</p></div>
+        <div class="step reveal"><span class="num">03</span><div class="si"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/></svg></div><h3>Download</h3><p>Grab your image at (or just under) the exact size you asked for. Do a whole batch at once.</p></div>
+      </div>
+    </section>
+
+    <section class="blk" id="faq" style="padding-top:20px">
+      <div class="sec-head reveal"><span class="eyebrow">Questions</span><h2>Compressing to a specific size</h2></div>
+      <div class="faq">
+        <details class="qa reveal"><summary>How do I compress an image to 200KB?<span class="c"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></span></summary><div class="a">Set the target to 200 KB (or tap the 200KB preset), drop your image, and Kilo automatically finds the best quality that stays under 200KB. Then download it. Everything happens in your browser — nothing is uploaded.</div></details>
+        <details class="qa reveal"><summary>Compress a photo to under 1MB for email or a website<span class="c"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></span></summary><div class="a">Choose the 1MB preset (or type 1 and switch the unit to MB). Kilo keeps as much quality as possible while landing under 1MB — ideal for attachments and upload limits.</div></details>
+        <details class="qa reveal"><summary>Compress a passport or visa photo to a required size<span class="c"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></span></summary><div class="a">Many government and job portals require images under a set size (often 50KB–200KB). Enter that exact number as your target and Kilo will get your photo under the limit. For dimension requirements, use the <a href="resize-image.html" style="color:var(--accent)">Resize</a> tool first.</div></details>
+        <details class="qa reveal"><summary>Will it reduce the image dimensions too?<span class="c"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></span></summary><div class="a">Only if it has to. Kilo first lowers quality to hit your target; if the target is very small it will gently scale the image down as well, and it tells you the final dimensions.</div></details>
+        <details class="qa reveal"><summary>Is there a limit or a watermark?<span class="c"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></span></summary><div class="a">No limits, no watermarks, no sign-up. Because it runs on your device, it's free and unlimited.</div></details>
+      </div>
+    </section>
+  </div>
+</main>
+
+<script src="../assets/shell.js"></script>
+<script>
+(function(){
+  var $=Kilo.$,$$=Kilo.$$;
+  Kilo.mountShell({active:"image",base:"../"});
+  var drop=$("#drop"),ws=$("#ws"),list=$("#list"),sum=$("#sum");
+  var items=[],uid=0,target=204800,format="image/jpeg",timers={};
+
+  Kilo.dropzone(drop,handle,{accept:"image/*"});
+  $$("#presets .chip").forEach(function(c){c.addEventListener("click",function(){
+    $$("#presets .chip").forEach(function(x){x.classList.remove("on");});c.classList.add("on");
+    var b=+c.getAttribute("data-b");target=b;syncInput(b);reprocessAll();});});
+  $("#tval").addEventListener("input",readInput);$("#tunit").addEventListener("change",readInput);
+  $$(".fmt button").forEach(function(b){b.addEventListener("click",function(){$$(".fmt button").forEach(function(x){x.classList.remove("on");});b.classList.add("on");format=b.getAttribute("data-f");reprocessAll();});});
+  $("#clear").addEventListener("click",function(){items.slice().forEach(removeItem);});
+  $("#dlall").addEventListener("click",async function(){var r=items.filter(function(i){return i.blob;});if(!r.length){Kilo.toast("Nothing ready",true);return;}for(var i=0;i<r.length;i++)await download(r[i]);});
+
+  function syncInput(b){var unit=+$("#tunit").value;$("#tval").value=Math.round(b/unit);}
+  function readInput(){var v=parseFloat($("#tval").value)||0,unit=+$("#tunit").value;target=Math.max(1024,Math.round(v*unit));
+    $$("#presets .chip").forEach(function(x){x.classList.toggle("on",+x.getAttribute("data-b")===target);});
+    clearTimeout(timers.g);timers.g=setTimeout(reprocessAll,250);}
+  function reprocessAll(){items.forEach(function(it){if(it.img)process(it);});}
+
+  function handle(files){var arr=[].slice.call(files).filter(function(f){return f.type.indexOf("image/")===0;});
+    if(!arr.length){Kilo.toast("Please choose image files",true);return;}arr.forEach(addItem);ws.classList.remove("hidden");}
+  function addItem(file){var id=++uid,origURL=URL.createObjectURL(file);
+    var it={id:id,name:file.name,orig:file.size,origURL:origURL,img:null,blob:null,outURL:null,busy:false};items.push(it);renderCard(it);
+    var img=new Image();img.onload=function(){it.img=img;it.w=img.naturalWidth;it.h=img.naturalHeight;process(it);};
+    img.onerror=function(){Kilo.toast("Couldn't read "+file.name,true);};img.src=origURL;updateSummary();}
+
+  function renderCard(it){var el=document.createElement("div");el.className="card";el.id="card-"+it.id;
+    el.innerHTML='<div class="compare"><img class="base" alt="compressed"><img class="top" alt="original">'+
+        '<span class="cmp-tag l">Original</span><span class="cmp-tag r">Kilo</span><div class="cmp-div"></div>'+
+        '<input class="cmp-range" type="range" min="0" max="100" value="50" aria-label="Compare"></div>'+
+      '<div class="card-body"><div class="card-name"><span class="nm">'+Kilo.esc(it.name)+'</span><button class="rm" aria-label="Remove">'+Kilo.icons.x+'</button></div>'+
+        '<div class="stat"><div class="sizes"><span class="old">'+Kilo.bytes(it.orig)+'</span><span class="arw">→</span><span class="new">…</span></div>'+
+          '<div class="saved" style="margin-left:auto"><span class="pct">…</span></div></div>'+
+        '<div class="mono det" style="font-size:12px;color:var(--text-faint)"></div>'+
+        '<div class="controls" style="border-top:1px solid var(--border);padding-top:14px"><button class="btn primary block dl">'+Kilo.icons.download+'Download</button></div></div>';
+    list.appendChild(el);
+    var base=$(".base",el),top=$(".top",el),range=$(".cmp-range",el),div=$(".cmp-div",el);base.src=it.origURL;top.src=it.origURL;
+    range.addEventListener("input",function(){var p=range.value;top.style.clipPath="inset(0 "+(100-p)+"% 0 0)";div.style.left=p+"%";});
+    $(".rm",el).addEventListener("click",function(){removeItem(it);});
+    $(".dl",el).addEventListener("click",function(){download(it);});}
+
+  function encode(img,scale,q){return new Promise(function(res){
+    var w=Math.max(1,Math.round(img.naturalWidth*scale)),h=Math.max(1,Math.round(img.naturalHeight*scale));
+    var cv=document.createElement("canvas");cv.width=w;cv.height=h;var ctx=cv.getContext("2d");
+    if(format==="image/jpeg"){ctx.fillStyle="#fff";ctx.fillRect(0,0,w,h);}ctx.imageSmoothingQuality="high";ctx.drawImage(img,0,0,w,h);
+    cv.toBlob(function(b){res({blob:b,w:w,h:h});},format,q);});}
+
+  async function toTarget(it){var T=target,scale=1.0;
+    for(var s=0;s<8;s++){
+      var lo=0.05,hi=0.96,best=null;
+      for(var i=0;i<8;i++){var q=(lo+hi)/2;var r=await encode(it.img,scale,q);
+        if(r.blob&&r.blob.size<=T){best=r;best.q=q;lo=q;}else{hi=q;}}
+      if(best)return best;
+      var minR=await encode(it.img,scale,0.05);if(minR.blob&&minR.blob.size<=T){minR.q=0.05;return minR;}
+      if(scale<=0.12){minR.q=0.05;minR.over=true;return minR;}
+      scale*=0.8;}
+  }
+  async function process(it){if(!it.img||it.busy)return;it.busy=true;var el=$("#card-"+it.id);
+    if(el)$(".new",el).textContent="…";
+    var r=await toTarget(it);it.busy=false;if(!r||!r.blob){Kilo.toast("Couldn't compress "+it.name,true);return;}
+    if(it.outURL)URL.revokeObjectURL(it.outURL);it.blob=r.blob;it.out=r.blob.size;it.outURL=URL.createObjectURL(r.blob);it.dims=[r.w,r.h];it.q=r.q;it.over=r.over;
+    paint(it);updateSummary();}
+
+  function paint(it){var el=$("#card-"+it.id);if(!el)return;$(".base",el).src=it.outURL;
+    $(".new",el).textContent=Kilo.bytes(it.out);
+    var underPct=Math.round(it.out/target*100);
+    var pctEl=$(".pct",el);
+    pctEl.innerHTML=it.over?'<span class="hit near">closest: '+Kilo.bytes(it.out)+'</span>':'<span class="hit ok">'+Kilo.icons.check+' under '+prettyTarget()+'</span>';
+    var scalePct=Math.round(it.dims[0]/it.w*100);
+    $(".det",el).textContent="quality "+Math.round(it.q*100)+"%"+(scalePct<100?" · scaled to "+scalePct+"% ("+it.dims[0]+"×"+it.dims[1]+")":" · "+it.dims[0]+"×"+it.dims[1]);}
+  function prettyTarget(){return target>=1048576?(target/1048576).toFixed(target%1048576?1:0)+" MB":Math.round(target/1024)+" KB";}
+
+  function removeItem(it){items=items.filter(function(x){return x!==it;});var el=$("#card-"+it.id);if(el)el.remove();
+    URL.revokeObjectURL(it.origURL);if(it.outURL)URL.revokeObjectURL(it.outURL);if(!items.length)ws.classList.add("hidden");updateSummary();}
+  function ext(){return format==="image/webp"?"webp":"jpg";}
+  async function download(it){if(!it.blob){Kilo.toast("Still processing…");return;}await Kilo.download(it.name.replace(/\.[^.]+$/,"")+"-"+prettyTarget().replace(" ","")+"."+ext(),it.blob);}
+  function updateSummary(){var done=items.filter(function(i){return i.blob;});if(!items.length){sum.textContent="";return;}
+    var hit=done.filter(function(i){return !i.over;}).length;sum.textContent=items.length+" image"+(items.length>1?"s":"")+" · "+hit+" under "+prettyTarget();}
+
+  syncInput(target);
+})();
+</script>
+</body>
+</html>
