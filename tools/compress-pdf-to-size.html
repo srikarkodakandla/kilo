@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Compress PDF to an Exact Size (KB/MB) — Kilo</title>
+<meta name="description" content="Compress a PDF to an exact size — 100KB, 500KB, under 1MB, 2MB — right in your browser. Auto-tunes to hit your target for uploads and email. Free and 100% private.">
+<meta property="og:title" content="Compress PDF to an Exact Size — 100KB, 1MB, 2MB">
+<meta property="og:description" content="Hit a precise PDF file-size target free and privately in your browser. Perfect for upload and email limits.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Ctext y='20' font-size='20'%3E%F0%9F%AA%B6%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700;12..96,800&family=Manrope:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/styles.css">
+<style>
+.targetrow{display:flex;flex-wrap:wrap;gap:16px;align-items:flex-end}
+.presets{display:flex;flex-wrap:wrap;gap:8px}
+.chip{padding:9px 15px;border-radius:100px;border:1px solid var(--border);background:var(--surface);font-family:"JetBrains Mono",monospace;font-size:12.5px;font-weight:600;color:var(--text-dim);cursor:pointer;transition:.18s}
+.chip:hover{border-color:var(--border-strong);color:var(--text)}
+.chip.on{background:var(--danger-soft);color:var(--danger);border-color:transparent}
+.tin{display:flex;align-items:center;border:1px solid var(--border);border-radius:11px;overflow:hidden;background:var(--surface-2)}
+.tin input{width:96px;padding:11px 13px;border:none;background:transparent;color:var(--text);font-family:"JetBrains Mono",monospace;font-size:15px;font-weight:700}
+.tin input:focus{outline:none}
+.tin select{border:none;background:var(--surface);padding:11px 12px;font-family:"JetBrains Mono",monospace;font-weight:600;color:var(--text);cursor:pointer}
+.hit{display:inline-flex;align-items:center;gap:6px;font-family:"JetBrains Mono",monospace;font-size:12px;padding:4px 9px;border-radius:100px;font-weight:600}
+.hit.ok{background:var(--success-soft);color:var(--success)}.hit.near{background:var(--accent-soft);color:var(--accent)}
+</style>
+</head>
+<body>
+<main class="wrap">
+  <div class="tool-hero">
+    <div class="crumb"><a href="../index.html">Kilo</a><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg><a href="../index.html#pdf">PDF</a><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg><span>Compress to size</span></div>
+    <div class="ico" style="background:var(--danger-soft);color:var(--danger)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 18 0 9 9 0 0 0-18 0Z"/><path d="M12 7v5l3 2"/></svg></div>
+    <h1>Compress PDF to an <span class="grad">Exact Size</span></h1>
+    <p>Need a PDF under 1MB to upload, or below 500KB to email? Set your target and Kilo squeezes it to fit — privately, in your browser.</p>
+  </div>
+
+  <div class="tool-body">
+    <div class="panel" style="margin-bottom:18px">
+      <div class="targetrow">
+        <div class="field"><label>Target size</label>
+          <div class="tin"><input id="tval" type="number" min="1" value="500"><select id="tunit"><option value="1024">KB</option><option value="1048576">MB</option></select></div>
+        </div>
+        <div class="field" style="flex:1;min-width:220px"><label>Common targets</label>
+          <div class="presets" id="presets">
+            <button class="chip" data-b="102400">100 KB</button>
+            <button class="chip" data-b="204800">200 KB</button>
+            <button class="chip on" data-b="512000">500 KB</button>
+            <button class="chip" data-b="1048576">1 MB</button>
+            <button class="chip" data-b="2097152">2 MB</button>
+            <button class="chip" data-b="5242880">5 MB</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="drop" id="drop" role="button" tabindex="0" aria-label="Add a PDF">
+      <span class="scanline"></span>
+      <div class="drop-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="m8 7 4-4 4 4"/><path d="M20 15v4a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-4"/></svg></div>
+      <h3>Drop a PDF here</h3><p>or click to browse</p>
+      <span class="pill"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M12 5v14"/></svg>Choose PDF</span>
+    </div>
+
+    <div id="ws" class="hidden" style="margin-top:22px">
+      <div class="panel"><div class="toolbar" style="align-items:center">
+        <span class="mono" id="meta" style="font-size:13px;color:var(--text-dim)"></span><div class="spacer"></div>
+        <span id="result" class="mono" style="font-size:14px"></span>
+        <button class="btn" id="change">New PDF</button>
+        <button class="btn primary" id="go"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 18 0 9 9 0 0 0-18 0Z"/><path d="M12 7v5l3 2"/></svg>Compress to target</button>
+      </div>
+      <div class="bar hidden" id="bar" style="margin-top:16px"><i></i></div>
+      <div class="loading hidden" id="load" style="margin-top:8px"><span class="spin"></span><span id="ltxt">Working…</span></div>
+      <button class="btn primary block hidden" id="dl" style="margin-top:16px">Download compressed PDF</button>
+      </div>
+      <div class="note warn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 16v-4M12 8h.01"/></svg><span>Kilo rasterizes each page and tunes image quality (and resolution if needed) to hit your target. Selectable text becomes part of the page image. Perfect for scans and upload/email limits.</span></div>
+    </div>
+
+    <section class="blk" id="how" style="padding-bottom:20px">
+      <div class="sec-head reveal"><span class="eyebrow">How it works</span><h2>Land under an exact PDF size</h2><p>Upload limits and email caps are strict — Kilo does the math so your file fits the first time.</p></div>
+      <div class="steps">
+        <div class="step reveal"><span class="num">01</span><div class="si"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 7v5l3 2"/><circle cx="12" cy="12" r="9"/></svg></div><h3>Pick a target</h3><p>100KB, 500KB, 1MB, 2MB — or type the exact limit your portal or email requires.</p></div>
+        <div class="step reveal"><span class="num">02</span><div class="si"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6"/></svg></div><h3>Kilo tunes it</h3><p>It searches for the best quality that fits under your target, lowering resolution only if it must.</p></div>
+        <div class="step reveal"><span class="num">03</span><div class="si"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/></svg></div><h3>Download</h3><p>Get a PDF at or under the exact size you need — ready to upload or attach.</p></div>
+      </div>
+    </section>
+
+    <section class="blk" id="faq" style="padding-top:20px">
+      <div class="sec-head reveal"><span class="eyebrow">Questions</span><h2>Compressing a PDF to a size</h2></div>
+      <div class="faq">
+        <details class="qa reveal"><summary>How do I compress a PDF to under 1MB?<span class="c"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></span></summary><div class="a">Tap the 1MB preset (or type 1 and choose MB), drop your PDF, and click “Compress to target.” Kilo finds the highest quality that stays under 1MB and lets you download it — all in your browser, nothing uploaded.</div></details>
+        <details class="qa reveal"><summary>Compress a PDF to 100KB or 200KB for a form<span class="c"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></span></summary><div class="a">Government and job portals often cap uploads at 100–500KB. Enter that exact number and Kilo will get the PDF under it, scaling the pages down a little if the target is very tight.</div></details>
+        <details class="qa reveal"><summary>Will the text still be selectable?<span class="c"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></span></summary><div class="a">This tool rasterizes pages to hit an exact size, so text becomes part of the image (not selectable). That's ideal for scans and strict limits. If you need to keep selectable text, use the regular <a href="compress-pdf.html" style="color:var(--accent)">Compress PDF</a> tool.</div></details>
+        <details class="qa reveal"><summary>Is it free and private?<span class="c"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></span></summary><div class="a">Completely. No sign-up, no watermark, no limits — and your PDF never leaves your device, because all the work happens in your browser.</div></details>
+      </div>
+    </section>
+  </div>
+</main>
+
+<script src="../assets/shell.js"></script>
+<script>
+(function(){
+  var $=Kilo.$,$$=Kilo.$$;
+  Kilo.mountShell({active:"pdf",base:"../"});
+  var PDFLIB="https://unpkg.com/pdf-lib@1.17.1/dist/pdf-lib.min.js";
+  var PDFJS="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js",PDFJSW="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
+  var drop=$("#drop"),ws=$("#ws"),bar=$("#bar"),load=$("#load"),ltxt=$("#ltxt"),dlBtn=$("#dl"),resultEl=$("#result");
+  var buf=null,name="document",origSize=0,target=512000,outBlob=null,canvases=null;
+
+  Kilo.dropzone(drop,handle,{accept:"application/pdf",multiple:false});
+  $$("#presets .chip").forEach(function(c){c.addEventListener("click",function(){$$("#presets .chip").forEach(function(x){x.classList.remove("on");});c.classList.add("on");target=+c.getAttribute("data-b");syncInput();});});
+  $("#tval").addEventListener("input",readInput);$("#tunit").addEventListener("change",readInput);
+  $("#change").addEventListener("click",function(){drop.querySelector("input").click();});
+  $("#go").addEventListener("click",go);
+  dlBtn.addEventListener("click",function(){if(outBlob)Kilo.download(name+"-"+pretty(target).replace(" ","")+".pdf",outBlob);});
+
+  function syncInput(){$("#tval").value=Math.round(target/(+$("#tunit").value));}
+  function readInput(){var v=parseFloat($("#tval").value)||0;target=Math.max(20480,Math.round(v*(+$("#tunit").value)));
+    $$("#presets .chip").forEach(function(x){x.classList.toggle("on",+x.getAttribute("data-b")===target);});}
+  function pretty(b){return b>=1048576?(b/1048576).toFixed(b%1048576?1:0)+" MB":Math.round(b/1024)+" KB";}
+
+  async function handle(fl){var f=fl[0];if(!f||!/pdf/i.test(f.type+f.name)){Kilo.toast("Please choose a PDF",true);return;}
+    name=f.name.replace(/\.pdf$/i,"");buf=await f.arrayBuffer();origSize=f.size;outBlob=null;canvases=null;dlBtn.classList.add("hidden");resultEl.textContent="";
+    ws.classList.remove("hidden");$("#meta").innerHTML='<span style="color:var(--text-faint)">Original: '+Kilo.bytes(origSize)+'</span>';}
+
+  async function renderCanvases(){await Kilo.lib(PDFJS);pdfjsLib.GlobalWorkerOptions.workerSrc=PDFJSW;
+    var pdf=await pdfjsLib.getDocument({data:buf.slice(0)}).promise;var arr=[];
+    for(var p=1;p<=pdf.numPages;p++){ltxt.textContent="Reading page "+p+" of "+pdf.numPages+"…";
+      var pg=await pdf.getPage(p);var vp=pg.getViewport({scale:2});var cv=document.createElement("canvas");cv.width=vp.width;cv.height=vp.height;
+      var ctx=cv.getContext("2d");ctx.fillStyle="#fff";ctx.fillRect(0,0,cv.width,cv.height);await pg.render({canvasContext:ctx,viewport:vp}).promise;arr.push(cv);}
+    return arr;}
+
+  function encodePage(cv,q,sf){return new Promise(function(res){var w=Math.max(1,Math.round(cv.width*sf)),h=Math.max(1,Math.round(cv.height*sf));
+    var t=document.createElement("canvas");t.width=w;t.height=h;var ctx=t.getContext("2d");ctx.fillStyle="#fff";ctx.fillRect(0,0,w,h);ctx.imageSmoothingQuality="high";ctx.drawImage(cv,0,0,w,h);
+    t.toBlob(function(b){res(b);},"image/jpeg",q);});}
+  async function sumAt(q,sf){var s=0,blobs=[];for(var i=0;i<canvases.length;i++){var b=await encodePage(canvases[i],q,sf);s+=b.size;blobs.push(b);}return{sum:s,blobs:blobs};}
+
+  async function go(){if(!buf)return;load.classList.remove("hidden");bar.classList.remove("hidden");dlBtn.classList.add("hidden");resultEl.textContent="";
+    try{
+      if(!canvases)canvases=await renderCanvases();
+      var T=target*0.94; // headroom for PDF structure overhead
+      var sf=1.0,chosen=null;
+      for(var pass=0;pass<6;pass++){
+        ltxt.textContent="Tuning quality"+(sf<1?" (resolution "+Math.round(sf*100)+"%)":"")+"…";
+        var lo=0.25,hi=0.92,best=null;
+        for(var i=0;i<7;i++){var q=(lo+hi)/2;bar.querySelector("i").style.width=Math.round((pass/6+ (i/7)/6)*100)+"%";
+          var r=await sumAt(q,sf);if(r.sum<=T){best={q:q,sf:sf,blobs:r.blobs,sum:r.sum};lo=q;}else{hi=q;}}
+        if(best){chosen=best;break;}
+        var minR=await sumAt(0.25,sf);if(minR.sum<=T){chosen={q:0.25,sf:sf,blobs:minR.blobs,sum:minR.sum};break;}
+        if(sf<=0.35){chosen={q:0.25,sf:sf,blobs:minR.blobs,sum:minR.sum,over:true};break;}
+        sf*=0.75;}
+      ltxt.textContent="Building PDF…";await Kilo.lib(PDFLIB);var out=await PDFLib.PDFDocument.create();
+      for(var j=0;j<chosen.blobs.length;j++){var jb=await chosen.blobs[j].arrayBuffer();var emb=await out.embedJpg(jb);
+        var w=Math.round(canvases[j].width*chosen.sf),h=Math.round(canvases[j].height*chosen.sf);var page=out.addPage([w,h]);page.drawImage(emb,{x:0,y:0,width:w,height:h});}
+      var bytes=await out.save();outBlob=new Blob([bytes],{type:"application/pdf"});
+      var under=outBlob.size<=target;
+      resultEl.innerHTML=(under?'<span class="hit ok">'+Kilo.icons.check+' '+Kilo.bytes(outBlob.size)+' — under '+pretty(target)+'</span>':'<span class="hit near">closest: '+Kilo.bytes(outBlob.size)+'</span>');
+      $("#meta").innerHTML='<span style="color:var(--text-faint);text-decoration:line-through">'+Kilo.bytes(origSize)+'</span> → <b>'+Kilo.bytes(outBlob.size)+'</b>'+(chosen.sf<1?' · resolution '+Math.round(chosen.sf*100)+'%':'');
+      dlBtn.classList.remove("hidden");Kilo.toast(under?"Done — under "+pretty(target):"Compressed as far as possible");
+    }catch(e){Kilo.toast("Couldn't compress this PDF",true);}
+    load.classList.add("hidden");bar.classList.add("hidden");}
+  syncInput();
+})();
+</script>
+</body>
+</html>

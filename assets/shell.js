@@ -141,6 +141,38 @@
     cfa.setAttribute("data-cf-beacon",'{"token": "719f639d30104c42977c5aa3007921da"}');
     document.body.appendChild(cfa);
 
+    /* ---- SEO: canonical URL + JSON-LD structured data (auto-derived per page) ---- */
+    (function(){
+      var origin=location.origin, url=origin+location.pathname;
+      var can=el("link");can.rel="canonical";can.href=url;document.head.appendChild(can);
+      function ld(o){var s=el("script");s.type="application/ld+json";s.textContent=JSON.stringify(o);document.head.appendChild(s);}
+      var metaD=document.querySelector('meta[name="description"]');var desc=metaD?metaD.content:"";
+      var isHome=/(^\/$|\/index\.html$)/.test(location.pathname);
+      var name=(document.title||"Kilo").replace(/\s*[—-]\s*Kilo.*$/,"").replace(/\s*\(KB\)\s*/," ").trim()||"Kilo";
+      if(isHome){
+        ld({"@context":"https://schema.org","@type":"WebSite","name":"Kilo","url":origin+"/","description":desc});
+        ld({"@context":"https://schema.org","@type":"Organization","name":"Kilo","url":origin+"/"});
+      }else{
+        ld({"@context":"https://schema.org","@type":"SoftwareApplication","name":name,"applicationCategory":"UtilitiesApplication",
+          "operatingSystem":"Any (web browser)","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},
+          "isAccessibleForFree":true,"description":desc,"url":url,"publisher":{"@type":"Organization","name":"Kilo","url":origin+"/"}});
+      }
+      var qas=Kilo.$$(".qa");
+      if(qas.length){
+        var items=qas.map(function(q){var sm=q.querySelector("summary"),a=q.querySelector(".a");
+          return{"@type":"Question","name":sm?sm.textContent.replace(/\s+/g," ").trim():"","acceptedAnswer":{"@type":"Answer","text":a?a.textContent.replace(/\s+/g," ").trim():""}};})
+          .filter(function(x){return x.name&&x.acceptedAnswer.text;});
+        if(items.length)ld({"@context":"https://schema.org","@type":"FAQPage","mainEntity":items});
+      }
+      var crumb=document.querySelector(".crumb");
+      if(crumb){var pos=1,list=[];
+        [].slice.call(crumb.children).forEach(function(n){if(n.tagName!=="A"&&n.tagName!=="SPAN")return;
+          var nm=n.textContent.replace(/\s+/g," ").trim();if(!nm)return;
+          var it={"@type":"ListItem","position":pos++,"name":nm};if(n.tagName==="A")it.item=new URL(n.getAttribute("href"),url).href;list.push(it);});
+        if(list.length)ld({"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":list});
+      }
+    })();
+
     Kilo.revealInit();
   };
 })();
