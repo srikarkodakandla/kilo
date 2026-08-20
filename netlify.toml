@@ -4,11 +4,13 @@
 [build]
   publish = "."
 
-# Long-cache the shared assets (they rarely change); tune as you like.
+# Assets revalidate on every load (cheap 304s via ETag) so updates to
+# styles.css / shell.js always reach visitors. If you later fingerprint
+# filenames (e.g. shell.abc123.js) you can switch this to immutable.
 [[headers]]
   for = "/assets/*"
   [headers.values]
-    Cache-Control = "public, max-age=31536000, immutable"
+    Cache-Control = "public, max-age=0, must-revalidate"
 
 # Sensible security headers for a static tool site.
 [[headers]]
